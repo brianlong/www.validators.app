@@ -56,7 +56,6 @@ class CreateVoteAccountStakeHistoryService
         "SUM(account_balance) AS sum_account_balance",
         "SUM(active_stake) AS sum_active_stake",
         "AVG(active_stake) AS avg_active_stake",
-        "SUM(credits_observed) AS sum_credits_observed",
         "SUM(deactivating_stake) AS sum_deactivating_stake",
         "SUM(delegated_stake) AS sum_delegated_stake",
         "SUM(rent_exempt_reserve) AS sum_rent_exempt_reserve",
@@ -64,17 +63,17 @@ class CreateVoteAccountStakeHistoryService
       )
       .first
 
-    ExplorerStakeAccountHistoryStat.create(
-      epoch: @epoch,
-      network: @network,
+    ExplorerStakeAccountHistoryStat.find_or_initialize_by(epoch: @epoch, network: @network).update!(
       account_balance: agg.sum_account_balance,
       active_stake: agg.sum_active_stake,
       average_active_stake: agg.avg_active_stake,
-      credits_observed: agg.sum_credits_observed,
       deactivating_stake: agg.sum_deactivating_stake,
       delegated_stake: agg.sum_delegated_stake,
       rent_exempt_reserve: agg.sum_rent_exempt_reserve,
       delegating_stake_accounts_count: agg.stake_accounts_count
     )
+  rescue StandardError => e
+    Appsignal.send_error(e) if Rails.env.in?(%w[stage production])
+    Rails.logger.error("ExplorerStakeAccountHistoryStat for #{@network} epoch #{@epoch} failed: #{e.message}")
   end
 end

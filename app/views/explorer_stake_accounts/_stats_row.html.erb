@@ -36,10 +36,12 @@
               <td><strong>Average Active Stake:</strong></td>
               <td><%= number_with_delimiter lamports_to_sol(@stake_histories.last.average_active_stake.to_i).round(2) %> SOL</td>
             </tr>
-            <tr>
-              <td><strong>Credits Observed:</strong></td>
-              <td><%= number_with_delimiter lamports_to_sol(@stake_histories.last.credits_observed.to_i).round(2) %> SOL</td>
-            </tr>
+            <% if @stake_histories.last.credits_observed %>
+              <tr>
+                <td><strong>Credits Observed:</strong></td>
+                <td><%= number_with_delimiter lamports_to_sol(@stake_histories.last.credits_observed.to_i).round(2) %> SOL</td>
+              </tr>
+            <% end %>
             <tr>
               <td><strong>Rent Exempt Reserve:</strong></td>
               <td><%= number_with_delimiter lamports_to_sol(@stake_histories.last.rent_exempt_reserve.to_i).round(2) %> SOL</td>

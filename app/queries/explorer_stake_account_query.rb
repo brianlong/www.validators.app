@@ -13,13 +13,11 @@ class ExplorerStakeAccountQuery
   end
 
   def call(page: 1, per: 20, with_count: false)
-    current_epoch = EpochWallClock.by_network(@network).first&.epoch
-    epoch = select_epoch(current_epoch)
+    epoch = select_epoch
 
-    explorer_stake_accounts = ExplorerStakeAccount.where(
-      network: @network,
-      epoch: epoch
-    ).where("active_stake > ?", 0)
+    explorer_stake_accounts = ExplorerStakeAccount.where(network: @network)
+                                                  .where("epoch >= ?", epoch)
+                                                  .where("active_stake > ?", 0)
 
     explorer_stake_accounts = explorer_stake_accounts.where("withdrawer LIKE ?", @withdrawer) \
       if @withdrawer.present?
@@ -47,16 +45,13 @@ class ExplorerStakeAccountQuery
 
   private
 
-  def select_epoch(current_epoch)
-    return current_epoch unless current_epoch
+  def select_epoch
+    last_complete_epoch = ExplorerStakeAccountHistoryStat
+      .where(network: @network)
+      .where("delegating_stake_accounts_count >= ?", MIN_ACCOUNTS_NUMBER)
+      .maximum(:epoch)
 
-    stat_count = ExplorerStakeAccountHistoryStat
-      .where(network: @network, epoch: current_epoch)
-      .pick(:delegating_stake_accounts_count)
-
-    return current_epoch if stat_count.nil?
-
-    stat_count < MIN_ACCOUNTS_NUMBER ? current_epoch - 1 : current_epoch
+    last_complete_epoch || EpochWallClock.by_network(@network).first&.epoch
   end
 
   def account_filter_present?
