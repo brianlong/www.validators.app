@@ -16,7 +16,6 @@ class CreateVoteAccountStakeHistoryService
         "SUM(account_balance) AS sum_account_balance",
         "SUM(active_stake) AS sum_active_stake",
         "AVG(active_stake) AS avg_active_stake",
-        "SUM(credits_observed) AS sum_credits_observed",
         "SUM(deactivating_stake) AS sum_deactivating_stake",
         "SUM(delegated_stake) AS sum_delegated_stake",
         "SUM(rent_exempt_reserve) AS sum_rent_exempt_reserve",
@@ -33,7 +32,6 @@ class CreateVoteAccountStakeHistoryService
       vash.account_balance = agg.sum_account_balance
       vash.active_stake = agg.sum_active_stake
       vash.average_active_stake = agg.avg_active_stake
-      vash.credits_observed = agg.sum_credits_observed
       vash.deactivating_stake = agg.sum_deactivating_stake
       vash.delegated_stake = agg.sum_delegated_stake
       vash.rent_exempt_reserve = agg.sum_rent_exempt_reserve

@@ -22,7 +22,7 @@ class CreateVoteAccountStakeHistoryServiceTest < ActiveSupport::TestCase
 
     assert_equal @stake_account.account_balance, vash.account_balance
     assert_equal @stake_account.active_stake, vash.active_stake
-    assert_equal @stake_account.credits_observed, vash.credits_observed
+    assert_nil vash.credits_observed
     assert_equal @stake_account.deactivating_stake, vash.deactivating_stake
     assert_equal @stake_account.delegated_stake, vash.delegated_stake
     assert_equal @stake_account.rent_exempt_reserve, vash.rent_exempt_reserve
