@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class CreateVoteAccountStakeHistoryService
+  SUM_DELEGATED_STAKE = "SUM(CASE WHEN deactivation_epoch IS NULL OR active_stake > 0 " \
+                        "THEN delegated_stake ELSE 0 END) AS sum_delegated_stake"
+
   def initialize(network: "mainnet", epoch:)
     @network = network
     @epoch = epoch
@@ -17,7 +20,7 @@ class CreateVoteAccountStakeHistoryService
         "SUM(active_stake) AS sum_active_stake",
         "AVG(active_stake) AS avg_active_stake",
         "SUM(deactivating_stake) AS sum_deactivating_stake",
-        "SUM(delegated_stake) AS sum_delegated_stake",
+        SUM_DELEGATED_STAKE,
         "SUM(rent_exempt_reserve) AS sum_rent_exempt_reserve",
         "COUNT(*) AS stake_accounts_count"
       )
@@ -55,7 +58,7 @@ class CreateVoteAccountStakeHistoryService
         "SUM(active_stake) AS sum_active_stake",
         "AVG(active_stake) AS avg_active_stake",
         "SUM(deactivating_stake) AS sum_deactivating_stake",
-        "SUM(delegated_stake) AS sum_delegated_stake",
+        SUM_DELEGATED_STAKE,
         "SUM(rent_exempt_reserve) AS sum_rent_exempt_reserve",
         "COUNT(*) AS stake_accounts_count"
       )

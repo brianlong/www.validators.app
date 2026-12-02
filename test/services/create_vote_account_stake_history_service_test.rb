@@ -58,6 +58,49 @@ class CreateVoteAccountStakeHistoryServiceTest < ActiveSupport::TestCase
     assert_equal 2, ExplorerStakeAccountHistoryStat.find_by(epoch: @epoch, network: @network).delegating_stake_accounts_count
   end
 
+  test "call excludes fully deactivated accounts from delegated stake" do
+    create(
+      :explorer_stake_account,
+      network: @network,
+      stake_pubkey: "deactivated_stake_pubkey",
+      delegated_vote_account_address: @vote_account.account,
+      epoch: @epoch,
+      active_stake: nil,
+      deactivating_stake: nil,
+      deactivation_epoch: @epoch - 1,
+      delegated_stake: 10_000
+    )
+    create(
+      :explorer_stake_account,
+      network: @network,
+      stake_pubkey: "deactivating_stake_pubkey",
+      delegated_vote_account_address: @vote_account.account,
+      epoch: @epoch,
+      active_stake: 300,
+      deactivation_epoch: @epoch,
+      delegated_stake: 300
+    )
+    create(
+      :explorer_stake_account,
+      network: @network,
+      stake_pubkey: "activating_stake_pubkey",
+      delegated_vote_account_address: @vote_account.account,
+      epoch: @epoch,
+      active_stake: nil,
+      deactivation_epoch: nil,
+      delegated_stake: 200
+    )
+
+    @vash_service.call
+    vash = VoteAccountStakeHistory.find_by(epoch: @epoch, vote_account: @vote_account, network: @network)
+    esah = ExplorerStakeAccountHistoryStat.find_by(epoch: @epoch, network: @network)
+    expected = @stake_account.delegated_stake + 300 + 200
+
+    assert_equal expected, vash.delegated_stake
+    assert_equal expected, esah.delegated_stake
+    assert_equal 4, esah.delegating_stake_accounts_count
+  end
+
   test "call does not raise and keeps vote account stake history when stat cannot be saved" do
     ExplorerStakeAccountHistoryStat.stub(:find_or_initialize_by, ->(*) { raise ActiveModel::RangeError, "out of range" }) do
       assert_nothing_raised { @vash_service.call }
