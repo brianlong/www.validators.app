@@ -12,13 +12,12 @@ module StakeLogic
       return p unless p.code == 200
 
       current_epoch = EpochWallClock.by_network(p.payload[:network]).first.epoch
-      is_new_epoch = !StakeAccount.where(network: p.payload[:network], epoch: current_epoch).exists?
+      is_new_epoch = StakePool.where(network: p.payload[:network])
+                              .where("processed_epoch IS NULL OR processed_epoch < ?", current_epoch)
+                              .exists?
+      payload = p.payload.merge(current_epoch: current_epoch, epoch_to_process: current_epoch)
 
-      if is_new_epoch
-        Pipeline.new(200, p.payload.merge(current_epoch: current_epoch))
-      else
-        Pipeline.new(300, p.payload.merge(current_epoch: current_epoch))
-      end
+      Pipeline.new(is_new_epoch ? 200 : 300, payload)
     end
   end
 
@@ -82,13 +81,13 @@ module StakeLogic
     lambda do |p|
       return p unless p.code == 200
 
-      account_histories = []
+      old_stakes = StakeAccount.where(network: p.payload[:network]).where.not(epoch: p.payload[:current_epoch])
+      saved_epochs = StakeAccountHistory.where(network: p.payload[:network], epoch: old_stakes.distinct.pluck(:epoch))
+                                        .distinct
+                                        .pluck(:epoch)
 
-      StakeAccount.where.not(
-        epoch: p.payload[:current_epoch],
-        network: p.payload[:network]
-      ).each do |old_stake|
-        account_histories.push StakeAccountHistory.new(old_stake.attributes.except("id"))
+      account_histories = old_stakes.where.not(epoch: saved_epochs).map do |old_stake|
+        StakeAccountHistory.new(old_stake.attributes.except("id"))
       end
 
       if account_histories.any?
@@ -107,39 +106,36 @@ module StakeLogic
     lambda do |p|
       return p unless p.code == 200
 
-      p.payload[:stake_accounts].each do |acc|
-        vote_account = VoteAccount.joins(:validator)
-          .where(
-            network: p.payload[:network],
-            account: acc['delegatedVoteAccountAddress'],
-            validators: { is_active: true }
+      network = p.payload[:network]
+      vote_accounts = active_vote_accounts_by_address(network, p.payload[:stake_accounts])
+      existing_accounts = StakeAccount.where(
+        network: network,
+        stake_pubkey: p.payload[:stake_accounts].map { |acc| acc['stakePubkey'] }
+      ).index_by(&:stake_pubkey)
+
+      StakeAccount.transaction do
+        p.payload[:stake_accounts].each do |acc|
+          stake_account = existing_accounts[acc['stakePubkey']] ||
+                          StakeAccount.new(stake_pubkey: acc['stakePubkey'], network: network)
+
+          stake_account.update(
+            account_balance: acc['accountBalance'],
+            activation_epoch: acc['activationEpoch'],
+            active_stake: acc['activeStake'],
+            credits_observed: acc['creditsObserved'],
+            deactivating_stake: acc['deactivatingStake'],
+            deactivation_epoch: acc['deactivationEpoch'],
+            delegated_stake: acc['delegatedStake'],
+            delegated_vote_account_address: acc['delegatedVoteAccountAddress'],
+            rent_exempt_reserve: acc['rentExemptReserve'],
+            stake_type: acc['stakeType'],
+            staker: acc['staker'],
+            withdrawer: acc['withdrawer'],
+            batch_uuid: p.payload[:batch].uuid,
+            validator_id: vote_accounts[acc['delegatedVoteAccountAddress']]&.validator_id,
+            epoch: p.payload[:current_epoch]
           )
-          .order(id: :desc)
-          .first
-
-        validator_id = vote_account&.validator_id
-
-        StakeAccount.find_or_initialize_by(
-          stake_pubkey: acc['stakePubkey'],
-          network: p.payload[:network]
-        ).update(
-          account_balance: acc['accountBalance'],
-          activation_epoch: acc['activationEpoch'],
-          active_stake: acc['activeStake'],
-          credits_observed: acc['creditsObserved'],
-          deactivating_stake: acc['deactivatingStake'],
-          deactivation_epoch: acc['deactivationEpoch'],
-          delegated_stake: acc['delegatedStake'],
-          delegated_vote_account_address: acc['delegatedVoteAccountAddress'],
-          rent_exempt_reserve: acc['rentExemptReserve'],
-          stake_pubkey: acc['stakePubkey'],
-          stake_type: acc['stakeType'],
-          staker: acc['staker'],
-          withdrawer: acc['withdrawer'],
-          batch_uuid: p.payload[:batch].uuid,
-          validator_id: validator_id,
-          epoch: p.payload[:current_epoch]
-        )
+        end
       end
 
       StakeAccount.where(network: p.payload[:network]).where.not(epoch: p.payload[:current_epoch]).delete_all
@@ -300,7 +296,30 @@ module StakeLogic
     end
   end
 
+  def mark_stake_pools_processed
+    lambda do |p|
+      return p unless p.code == 200
+
+      StakePool.where(network: p.payload[:network]).update_all(processed_epoch: p.payload[:epoch_to_process])
+
+      Pipeline.new(200, p.payload)
+    rescue StandardError => e
+      Pipeline.new(500, p.payload, "Error from mark_stake_pools_processed", e)
+    end
+  end
+
   private
+
+  def active_vote_accounts_by_address(network, stake_accounts)
+    VoteAccount.joins(:validator)
+               .where(
+                 network: network,
+                 account: stake_accounts.map { |acc| acc['delegatedVoteAccountAddress'] }.compact.uniq,
+                 validators: { is_active: true }
+               )
+               .order(id: :asc)
+               .index_by(&:account)
+  end
 
   def recent_epochs(network)
     @recent_epochs ||= EpochWallClock.recent_finished(network).pluck(:epoch)
