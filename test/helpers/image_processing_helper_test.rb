@@ -94,6 +94,20 @@ class ImageProcessingHelperTest < ActiveSupport::TestCase
     assert_not_requested :get, 'https://internal.example.com/image.png'
   end
 
+  test 'download_tmp_file reports blocked urls to appsignal' do
+    dummy = DummyImageObj.new('http://example.com/image.png', 456)
+    reported = []
+
+    Appsignal.stub(:send_error, ->(error, &_block) { reported << error }) do
+      with_public_dns do
+        assert_nil download_tmp_file('avatar_url', dummy, @logger)
+      end
+    end
+
+    assert_equal 1, reported.size
+    assert_instance_of ImageProcessingHelper::UnsafeImageUrlError, reported.first
+  end
+
   test 'download_tmp_file rejects host when any resolved address is private' do
     dummy = DummyImageObj.new('https://mixed.example.com/image.png', 456)
     stub(:resolve_host_addresses, ['93.184.216.34', '127.0.0.1']) do

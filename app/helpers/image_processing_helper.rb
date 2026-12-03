@@ -39,6 +39,13 @@ module ImageProcessingHelper
     end
   rescue UnsafeImageUrlError => e
     logger.error("Error downloading file for #{obj_with_image.class.name.downcase} #{obj_with_image.id}: #{e.message}")
+    Appsignal.send_error(e) do |transaction|
+      transaction.add_tags(
+        object_type: obj_with_image.class.name,
+        object_id: obj_with_image.id,
+        image_url: obj_with_image.send(url_attr_name).to_s
+      )
+    end
     nil
   end
 
