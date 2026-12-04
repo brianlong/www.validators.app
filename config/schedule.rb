@@ -177,8 +177,7 @@ elsif environment == 'stage'
   end
 end
 
-# Production only
-if ENV['RAILS_ENV'] == "production"
+if %w[production stage].include?(environment)
   every 1.hour, at: 45, roles: [:background] do
     ruby_script 'gather_explorer_stake_accounts.rb'
   end
