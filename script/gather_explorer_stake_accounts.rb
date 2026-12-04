@@ -25,6 +25,8 @@ if new_epoch_detected?(network, last_epoch)
 
   if ExplorerStakeAccount.where(network: network, epoch: last_epoch).exists?
     CreateVoteAccountStakeHistoryService.new(network: network, epoch: last_epoch).call
+
+    TotalRewardsUpdateService.from_explorer_stake_accounts(network, last_epoch)&.call
   end
 else
   logger.info("No new epoch detected. Skipping...")
