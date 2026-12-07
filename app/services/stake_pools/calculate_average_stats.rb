@@ -66,6 +66,12 @@ module StakePools
       (sp_attrs[:commissions].sum / sp_attrs[:commission_stake].to_f).round(2)
     end
 
+    def average_score
+      return if sp_attrs[:total_active_stake].zero?
+
+      (sp_attrs[:scores].sum / sp_attrs[:total_active_stake].to_f).round(2)
+    end
+
     def last_delinquent
       validator.validator_histories
                .order(created_at: :desc)
@@ -78,7 +84,7 @@ module StakePools
       pool.average_validators_commission = average_commission
       pool.average_uptime = sp_attrs[:uptimes].average
       pool.average_lifetime = sp_attrs[:lifetimes].average
-      pool.average_score = (sp_attrs[:scores].sum / sp_attrs[:total_active_stake].to_f).round(2)
+      pool.average_score = average_score
       pool.average_skipped_slots = sp_attrs[:last_skipped_slots].compact.average
       pool.delinquent_count = sp_attrs[:delinquent_count]
     end

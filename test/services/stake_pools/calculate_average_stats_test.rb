@@ -99,6 +99,15 @@ module StakePools
       assert_equal 10.0, @stake_pool.average_validators_commission
     end
 
+    test "saves pool without active stake" do
+      CalculateAverageStats.new(@stake_pool_2).call
+
+      assert @stake_pool_2.save
+      assert_nil @stake_pool_2.reload.average_score
+      assert_nil @stake_pool_2.average_validators_commission
+      assert_equal 0, @stake_pool_2.delinquent_count
+    end
+
     test "#delinquent_count is 1 when \
           stake accounts belong to stake pool and \
           has delinquent score with minimum stake" do
