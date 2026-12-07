@@ -83,6 +83,22 @@ module StakePools
       assert_equal 6.1, @stake_pool.average_validators_commission
     end
 
+    test "ignores validators without commission in average commission" do
+      @validator.score.update_columns(commission: nil)
+      create(
+        :stake_account,
+        stake_pool: @stake_pool,
+        delegated_vote_account_address: "vote_acc",
+        validator: @validator,
+        stake_pubkey: "no_commission_stake_pubkey",
+        active_stake: 2_555_666_777
+      )
+
+      CalculateAverageStats.new(@stake_pool).call
+
+      assert_equal 10.0, @stake_pool.average_validators_commission
+    end
+
     test "#delinquent_count is 1 when \
           stake accounts belong to stake pool and \
           has delinquent score with minimum stake" do

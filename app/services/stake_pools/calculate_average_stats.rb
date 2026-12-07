@@ -21,7 +21,10 @@ module StakePools
         sp_attrs[:lifetimes].push lifetime
         sp_attrs[:scores].push validator_active_stake * score.total_score.to_i
         sp_attrs[:last_skipped_slots].push score.skipped_slot_history&.last
-        sp_attrs[:commissions].push(validator_active_stake * validator.score.commission)
+        if score.commission
+          sp_attrs[:commissions].push(validator_active_stake * score.commission)
+          sp_attrs[:commission_stake] += validator_active_stake
+        end
         sp_attrs[:delinquent_count] = if delinquent_with_minimum_stake?
                                         sp_attrs[:delinquent_count] + 1
                                       else
@@ -58,9 +61,9 @@ module StakePools
     end
 
     def average_commission
-      return if sp_attrs[:total_active_stake].to_i.zero?
+      return if sp_attrs[:commission_stake].zero?
 
-      (sp_attrs[:commissions].sum / sp_attrs[:total_active_stake].to_f).round(2)
+      (sp_attrs[:commissions].sum / sp_attrs[:commission_stake].to_f).round(2)
     end
 
     def last_delinquent
@@ -83,6 +86,7 @@ module StakePools
     def initial_attrs
       {
         total_active_stake: 0,
+        commission_stake: 0,
         commissions: [],
         delinquent_count: 0,
         last_skipped_slots: [],
