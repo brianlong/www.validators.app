@@ -421,11 +421,48 @@ class StakeLogicTest < ActiveSupport::TestCase
     create(:stake_account, validator: validator, stake_pool: stake_pool)
     create(:stake_account, validator: validator2, stake_pool: stake_pool)
 
-    VCR.use_cassette("stake_logic_get_rewards_from_stake_pools") do
+    reward = { "amount" => 358_573_846, "epoch" => 1, "postBalance" => 777_282_463_666 }
+
+    stub(:solana_client_request, [reward]) do
       p = Pipeline.new(200, @initial_payload)
                   .then(&get_rewards_from_stake_pools)
 
-      refute p.payload[:account_rewards].empty?
+      assert_equal 200, p.code
+      assert_equal({ "stake_pubkey" => reward }, p.payload[:account_rewards])
+    end
+  end
+
+  test "get_rewards_from_stake_pools requests rewards in batches" do
+    now = Time.current
+    StakeAccount.insert_all(
+      Array.new(REWARDS_BATCH_SIZE + 1) do |n|
+        { stake_pubkey: "stake_pubkey_#{n}", network: "testnet", created_at: now, updated_at: now }
+      end
+    )
+    batch_sizes = []
+    request = lambda do |_urls, _method, params:|
+      batch_sizes << params.first.size
+      params.first.map { |pubkey| { "amount" => pubkey.split("_").last.to_i } }
+    end
+
+    stub(:solana_client_request, request) do
+      p = Pipeline.new(200, @initial_payload).then(&get_rewards_from_stake_pools)
+
+      assert_equal 200, p.code
+      assert_equal [REWARDS_BATCH_SIZE, 1], batch_sizes
+      assert_equal REWARDS_BATCH_SIZE + 1, p.payload[:account_rewards].size
+      assert_equal({ "amount" => 1000 }, p.payload[:account_rewards]["stake_pubkey_1000"])
+    end
+  end
+
+  test "get_rewards_from_stake_pools fails when rpc returns no rewards" do
+    create(:stake_account)
+
+    stub(:solana_client_request, @initial_payload[:config_urls]) do
+      p = Pipeline.new(200, @initial_payload).then(&get_rewards_from_stake_pools)
+
+      assert_equal 500, p.code
+      assert_equal "Error from get_rewards_from_stake_pools", p.message
     end
   end
 

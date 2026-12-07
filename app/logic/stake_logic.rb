@@ -7,6 +7,8 @@ module StakeLogic
 
   class NoResultsFromSolana < StandardError; end
 
+  REWARDS_BATCH_SIZE = 1000
+
   def check_current_epoch
     lambda do |p|
       return p unless p.code == 200
@@ -185,24 +187,20 @@ module StakeLogic
     lambda do |p|
       return p unless p.code == 200
 
-      stake_accounts = StakeAccount.where(network: p.payload[:network])
       account_rewards = {}
 
-      stake_accounts.each do |sa|
-        account_rewards[sa.stake_pubkey] = nil
-      end
+      StakeAccount.where(network: p.payload[:network]).distinct.pluck(:stake_pubkey).each_slice(REWARDS_BATCH_SIZE) do |batch|
+        reward_info = solana_client_request(
+          p.payload[:config_urls],
+          "get_inflation_reward",
+          params: [batch, {}]
+        )
 
-      reward_info = solana_client_request(
-        p.payload[:config_urls],
-        "get_inflation_reward",
-        params: [account_rewards.keys, {}]
-      )
+        unless reward_info.is_a?(Array) && reward_info.size == batch.size && reward_info.all? { |r| r.nil? || r.is_a?(Hash) }
+          raise NoResultsFromSolana.new("No results from `get_inflation_reward`")
+        end
 
-      raise NoResultsFromSolana.new("No results from `get_inflation_reward`") \
-        if reward_info.blank?
-
-      stake_accounts.each_with_index do |sa, idx|
-        account_rewards[sa["stake_pubkey"]] = reward_info[idx]
+        account_rewards.merge!(batch.zip(reward_info).to_h)
       end
 
       # Sample account_rewards structure:
