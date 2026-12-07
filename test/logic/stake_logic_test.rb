@@ -435,7 +435,7 @@ class StakeLogicTest < ActiveSupport::TestCase
   test "get_rewards_from_stake_pools requests rewards in batches" do
     now = Time.current
     StakeAccount.insert_all(
-      Array.new(REWARDS_BATCH_SIZE + 1) do |n|
+      Array.new(INFLATION_REWARD_BATCH_SIZE + 1) do |n|
         { stake_pubkey: "stake_pubkey_#{n}", network: "testnet", created_at: now, updated_at: now }
       end
     )
@@ -449,9 +449,9 @@ class StakeLogicTest < ActiveSupport::TestCase
       p = Pipeline.new(200, @initial_payload).then(&get_rewards_from_stake_pools)
 
       assert_equal 200, p.code
-      assert_equal [REWARDS_BATCH_SIZE, 1], batch_sizes
-      assert_equal REWARDS_BATCH_SIZE + 1, p.payload[:account_rewards].size
-      assert_equal({ "amount" => 1000 }, p.payload[:account_rewards]["stake_pubkey_1000"])
+      assert_equal [INFLATION_REWARD_BATCH_SIZE, 1], batch_sizes
+      assert_equal INFLATION_REWARD_BATCH_SIZE + 1, p.payload[:account_rewards].size
+      assert_equal({ "amount" => 100 }, p.payload[:account_rewards]["stake_pubkey_100"])
     end
   end
 

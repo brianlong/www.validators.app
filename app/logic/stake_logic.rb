@@ -7,8 +7,6 @@ module StakeLogic
 
   class NoResultsFromSolana < StandardError; end
 
-  REWARDS_BATCH_SIZE = 1000
-
   def check_current_epoch
     lambda do |p|
       return p unless p.code == 200
@@ -189,7 +187,7 @@ module StakeLogic
 
       account_rewards = {}
 
-      StakeAccount.where(network: p.payload[:network]).distinct.pluck(:stake_pubkey).each_slice(REWARDS_BATCH_SIZE) do |batch|
+      StakeAccount.where(network: p.payload[:network]).distinct.pluck(:stake_pubkey).each_slice(INFLATION_REWARD_BATCH_SIZE) do |batch|
         reward_info = solana_client_request(
           p.payload[:config_urls],
           "get_inflation_reward",
