@@ -48,6 +48,15 @@ NETWORKS.each do |network|
                   end
 end
 
+NETWORKS.each do |network|
+  max_epoch = ExplorerStakeAccount.where(network: network).maximum(:epoch)
+  next unless max_epoch
+
+  ExplorerStakeAccount.where(network: network)
+                      .where("epoch < ?", max_epoch - 30)
+                      .in_batches(of: 1000) { |batch| batch.delete_all }
+end
+
 # remove old audit records (from explorer stake accounts)
 Audited::Audit.where("created_at < ?", sixty_days_ago).in_batches(of: 1000) do |batch|
   batch.delete_all

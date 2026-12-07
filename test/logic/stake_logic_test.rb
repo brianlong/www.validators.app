@@ -25,27 +25,58 @@ class StakeLogicTest < ActiveSupport::TestCase
     @json_data = file_fixture("stake_accounts.json").read
   end
 
-  test "check_current_epoch \
-        when there is no recent stake account \
-        should return 200" do
+  test "check_current_epoch returns 200 when stake pools were not processed in current epoch" do
+    create(:stake_pool, network: "testnet", processed_epoch: @previous_epoch.epoch)
+    create(:stake_account, epoch: @current_epoch.epoch)
+
     p = Pipeline.new(200, @initial_payload)
                 .then(&check_current_epoch)
 
     assert_equal 200, p.code
     assert_equal @current_epoch.epoch, p.payload[:current_epoch]
+    assert_equal @current_epoch.epoch, p.payload[:epoch_to_process]
   end
 
-  test "check_current_epoch \
-        when there is recent stake account \
-        should return 300" do
+  test "check_current_epoch returns 200 when a stake pool was never processed" do
+    create(:stake_pool, network: "testnet", processed_epoch: @current_epoch.epoch)
+    create(:stake_pool, network: "testnet", processed_epoch: nil)
 
-    create(:stake_account, epoch: @current_epoch.epoch)
+    p = Pipeline.new(200, @initial_payload)
+                .then(&check_current_epoch)
+
+    assert_equal 200, p.code
+  end
+
+  test "check_current_epoch returns 300 when all stake pools were processed in current epoch" do
+    create(:stake_pool, network: "testnet", processed_epoch: @current_epoch.epoch)
+    create(:stake_pool, network: "mainnet", processed_epoch: nil)
 
     p = Pipeline.new(200, @initial_payload)
                 .then(&check_current_epoch)
 
     assert_equal 300, p.code
     assert_equal @current_epoch.epoch, p.payload[:current_epoch]
+  end
+
+  test "mark_stake_pools_processed sets processed epoch for pools in the network" do
+    testnet_pool = create(:stake_pool, network: "testnet")
+    mainnet_pool = create(:stake_pool, network: "mainnet")
+
+    p = Pipeline.new(200, @initial_payload.merge(epoch_to_process: @current_epoch.epoch))
+                .then(&mark_stake_pools_processed)
+
+    assert_equal 200, p.code
+    assert_equal @current_epoch.epoch, testnet_pool.reload.processed_epoch
+    assert_nil mainnet_pool.reload.processed_epoch
+  end
+
+  test "mark_stake_pools_processed does nothing when earlier step failed" do
+    pool = create(:stake_pool, network: "testnet")
+
+    Pipeline.new(500, @initial_payload.merge(epoch_to_process: @current_epoch.epoch))
+            .then(&mark_stake_pools_processed)
+
+    assert_nil pool.reload.processed_epoch
   end
 
   test 'get_last_batch' do
@@ -55,17 +86,29 @@ class StakeLogicTest < ActiveSupport::TestCase
     assert p[:payload][:batch].uuid.include?('-')
   end
 
-  test "move_current_stakes_to_history" do
-    create(:stake_account, batch_uuid: "old-batch", epoch: @current_epoch.epoch)
+  test "move_current_stakes_to_history moves only old stake accounts from the same network" do
+    create(:stake_account, stake_pubkey: "old", batch_uuid: "old-batch", epoch: @previous_epoch.epoch)
+    create(:stake_account, stake_pubkey: "current", epoch: @current_epoch.epoch)
+    create(:stake_account, stake_pubkey: "mainnet", network: "mainnet", epoch: 500)
 
-    SolanaCliService.stub(:request, @json_data, ['stakes', @testnet_url]) do
-      p = Pipeline.new(200, @initial_payload)
-                  .then(&get_last_batch)
-                  .then(&move_current_stakes_to_history)
+    p = Pipeline.new(200, @initial_payload.merge(current_epoch: @current_epoch.epoch))
+                .then(&move_current_stakes_to_history)
 
-      assert_equal 1, StakeAccountHistory.count
-      assert_equal 'old-batch', StakeAccountHistory.last.batch_uuid
+    assert_equal 200, p.code
+    assert_equal ["old"], StakeAccountHistory.pluck(:stake_pubkey)
+    assert_equal "old-batch", StakeAccountHistory.last.batch_uuid
+    assert_equal @previous_epoch.epoch, StakeAccountHistory.last.epoch
+  end
+
+  test "move_current_stakes_to_history does not duplicate epoch already moved to history" do
+    create(:stake_account, stake_pubkey: "old", epoch: @previous_epoch.epoch)
+    payload = @initial_payload.merge(current_epoch: @current_epoch.epoch)
+
+    2.times do
+      Pipeline.new(200, payload).then(&move_current_stakes_to_history)
     end
+
+    assert_equal 1, StakeAccountHistory.count
   end
 
   test "get_stake_accounts \
@@ -83,6 +126,77 @@ class StakeLogicTest < ActiveSupport::TestCase
       assert_equal JSON.parse(@json_data).select { |sa| sa['withdrawer'] == authority }.count,
         p[:payload][:stake_accounts].count
     end
+  end
+
+  test "get_stake_accounts requests stake accounts filtered by withdraw authority of each pool" do
+    authority = 'H2qwtMNNFh6euD3ym4HLgpkbNY6vMdf5aX5bazkU4y8b'
+    authority_2 = 'mvines9iiHiQTysrwkJjGf2gb9Ex9jXJX8ns3qwf2kN'
+    create(:stake_pool, authority: authority, network: 'testnet')
+    create(:stake_pool, authority: authority_2, network: 'testnet')
+    requested_methods = []
+
+    request = lambda do |cli_method, _rpc_url|
+      requested_methods << cli_method
+      @json_data
+    end
+
+    SolanaCliService.stub(:request, request) do
+      p = Pipeline.new(200, @initial_payload)
+                  .then(&get_last_batch)
+                  .then(&get_stake_accounts)
+
+      expected_count = JSON.parse(@json_data).count { |sa| [authority, authority_2].include?(sa['withdrawer']) }
+
+      assert_equal 200, p.code
+      assert_equal expected_count, p.payload[:stake_accounts].count
+      assert_nil p.payload[:stake_accounts_active]
+    end
+
+    assert_equal(
+      ["stakes --withdraw-authority #{authority}", "stakes --withdraw-authority #{authority_2}"],
+      requested_methods
+    )
+  end
+
+  test "get_stake_accounts fails when any pool returns no stake accounts" do
+    authority = 'H2qwtMNNFh6euD3ym4HLgpkbNY6vMdf5aX5bazkU4y8b'
+    authority_2 = 'mvines9iiHiQTysrwkJjGf2gb9Ex9jXJX8ns3qwf2kN'
+    create(:stake_pool, authority: authority, network: 'testnet')
+    create(:stake_pool, authority: authority_2, network: 'testnet')
+
+    request = lambda do |cli_method, _rpc_url|
+      cli_method.include?(authority_2) ? '' : @json_data
+    end
+
+    SolanaCliService.stub(:request, request) do
+      p = Pipeline.new(200, @initial_payload)
+                  .then(&get_last_batch)
+                  .then(&get_stake_accounts)
+
+      assert_equal 500, p.code
+      assert_equal NoResultsFromSolana, p.errors.class
+    end
+  end
+
+  test "get_active_stake_accounts returns active stake accounts from the whole cluster" do
+    requested_methods = []
+
+    request = lambda do |cli_method, _rpc_url|
+      requested_methods << cli_method
+      @json_data
+    end
+
+    SolanaCliService.stub(:request, request) do
+      p = Pipeline.new(200, @initial_payload)
+                  .then(&get_active_stake_accounts)
+
+      expected = JSON.parse(@json_data).select { |sa| sa['deactivationEpoch'].nil? }.map { |sa| sa['stakePubkey'] }
+
+      assert_equal 200, p.code
+      assert_equal expected, p.payload[:stake_accounts_active]
+    end
+
+    assert_equal ['stakes'], requested_methods
   end
 
   test "update_stake_accounts" do
@@ -160,6 +274,29 @@ class StakeLogicTest < ActiveSupport::TestCase
 
       assert_equal newer_active_validator.id, sa_with_val.validator_id
       assert sa_with_val.validator.is_active
+    end
+  end
+
+  test "update_stake_accounts updates existing accounts and removes accounts not returned anymore" do
+    authority = "H2qwtMNNFh6euD3ym4HLgpkbNY6vMdf5aX5bazkU4y8b"
+    create(:stake_pool, authority: authority, network: "testnet")
+    stake_pubkey = JSON.parse(@json_data).find { |sa| sa["withdrawer"] == authority }["stakePubkey"]
+    existing = create(:stake_account, stake_pubkey: stake_pubkey, epoch: @previous_epoch.epoch, account_balance: 1)
+    create(:stake_account, stake_pubkey: "closed", epoch: @previous_epoch.epoch)
+
+    SolanaCliService.stub(:request, @json_data, ["stakes --withdraw-authority #{authority}", @testnet_url]) do
+      p = Pipeline.new(200, @initial_payload.merge(current_epoch: @current_epoch.epoch))
+                  .then(&get_last_batch)
+                  .then(&get_stake_accounts)
+                  .then(&update_stake_accounts)
+
+      assert_equal 200, p.code
+      assert_equal p.payload[:stake_accounts].count, StakeAccount.count
+      assert_equal 1, StakeAccount.where(stake_pubkey: stake_pubkey).count
+      assert_equal existing.id, StakeAccount.find_by(stake_pubkey: stake_pubkey).id
+      assert_equal @current_epoch.epoch, existing.reload.epoch
+      assert_not_equal 1, existing.account_balance
+      assert_not StakeAccount.exists?(stake_pubkey: "closed")
     end
   end
 
@@ -284,11 +421,48 @@ class StakeLogicTest < ActiveSupport::TestCase
     create(:stake_account, validator: validator, stake_pool: stake_pool)
     create(:stake_account, validator: validator2, stake_pool: stake_pool)
 
-    VCR.use_cassette("stake_logic_get_rewards_from_stake_pools") do
+    reward = { "amount" => 358_573_846, "epoch" => 1, "postBalance" => 777_282_463_666 }
+
+    stub(:solana_client_request, [reward]) do
       p = Pipeline.new(200, @initial_payload)
                   .then(&get_rewards_from_stake_pools)
 
-      refute p.payload[:account_rewards].empty?
+      assert_equal 200, p.code
+      assert_equal({ "stake_pubkey" => reward }, p.payload[:account_rewards])
+    end
+  end
+
+  test "get_rewards_from_stake_pools requests rewards in batches" do
+    now = Time.current
+    StakeAccount.insert_all(
+      Array.new(INFLATION_REWARD_BATCH_SIZE + 1) do |n|
+        { stake_pubkey: "stake_pubkey_#{n}", network: "testnet", created_at: now, updated_at: now }
+      end
+    )
+    batch_sizes = []
+    request = lambda do |_urls, _method, params:|
+      batch_sizes << params.first.size
+      params.first.map { |pubkey| { "amount" => pubkey.split("_").last.to_i } }
+    end
+
+    stub(:solana_client_request, request) do
+      p = Pipeline.new(200, @initial_payload).then(&get_rewards_from_stake_pools)
+
+      assert_equal 200, p.code
+      assert_equal [INFLATION_REWARD_BATCH_SIZE, 1], batch_sizes
+      assert_equal INFLATION_REWARD_BATCH_SIZE + 1, p.payload[:account_rewards].size
+      assert_equal({ "amount" => 100 }, p.payload[:account_rewards]["stake_pubkey_100"])
+    end
+  end
+
+  test "get_rewards_from_stake_pools fails when rpc returns no rewards" do
+    create(:stake_account)
+
+    stub(:solana_client_request, @initial_payload[:config_urls]) do
+      p = Pipeline.new(200, @initial_payload).then(&get_rewards_from_stake_pools)
+
+      assert_equal 500, p.code
+      assert_equal "Error from get_rewards_from_stake_pools", p.message
     end
   end
 
