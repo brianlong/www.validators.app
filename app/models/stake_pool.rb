@@ -20,6 +20,7 @@
 #  next_withdrawal_fee           :float(24)
 #  pool_address                  :string(191)
 #  pool_token_supply             :bigint           unsigned
+#  processed_epoch               :integer
 #  ticker                        :string(191)
 #  total_lamports                :bigint           unsigned
 #  withdrawal_fee                :float(24)
@@ -62,6 +63,8 @@ class StakePool < ApplicationRecord
   ].freeze
 
   has_many :stake_accounts, dependent: :destroy
+
+  audited only: %i[manager_fee deposit_fee withdrawal_fee next_manager_fee next_withdrawal_fee average_apy], on: [:update]
   has_many :stake_account_histories, dependent: :destroy
 
   def validators_count

@@ -123,8 +123,8 @@ every 1.hour, at: 40, roles: [:background] do
   runner "DataCenterStatsWorker.perform_async({'network' => 'testnet'})"
 end
 
-every 1.hour, at: 50, roles: [:background] do
-  runner "XNotifications::EpochReportsWorker.perform_async({'network' => 'mainnet'})"
+every 1.day, at: '2:30pm', roles: [:background] do
+  ruby_script 'x_notifications.rb'
 end
 
 every 1.day, at: '3:10am', roles: [:background] do

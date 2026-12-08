@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_12_02_000000) do
+ActiveRecord::Schema.define(version: 2026_12_08_000000) do
 
   create_table "account_authority_histories", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "authorized_withdrawer_before"
@@ -1039,6 +1039,7 @@ ActiveRecord::Schema.define(version: 2026_12_02_000000) do
     t.text "message"
     t.text "metadata"
     t.string "status"
+    t.integer "attempts", default: 0, null: false
     t.string "x_post_id"
     t.text "error"
     t.datetime "posted_at"
@@ -1047,6 +1048,7 @@ ActiveRecord::Schema.define(version: 2026_12_02_000000) do
     t.index ["network", "kind", "created_at"], name: "index_x_posts_on_network_and_kind_and_created_at"
     t.index ["parent_id"], name: "index_x_posts_on_parent_id"
     t.index ["reference_key"], name: "index_x_posts_on_reference_key", unique: true
+    t.index ["status", "kind", "created_at"], name: "index_x_posts_on_status_and_kind_and_created_at"
     t.index ["validator_id"], name: "index_x_posts_on_validator_id"
   end
 

@@ -110,6 +110,8 @@ class Validator < ApplicationRecord
 
   after_save :update_avatar_file, if: :should_update_avatar_file?
 
+  audited only: :jito_commission, on: [:update]
+
   class << self
     def with_private(show: "true")
       show == "true" ? all : where.not("validator_score_v1s.commission = 100")

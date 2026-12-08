@@ -24,23 +24,25 @@ module XNotifications
       minutes = (seconds / 60).floor
 
       return "#{minutes} minutes" if minutes < 60
+      return "#{minutes / 60}h #{minutes % 60}m" if minutes < 24 * 60
 
-      "#{minutes / 60}h #{minutes % 60}m"
+      "#{minutes / (24 * 60)}d #{(minutes % (24 * 60)) / 60}h"
     end
 
-    def format_commission(value)
+    def format_percent(value)
       "#{value.to_f.round(2).to_s.delete_suffix('.0')}%"
     end
+    alias format_commission format_percent
 
-    def join_within_limit(prefix, items, suffix = "", separator: ", ")
+    def join_within_limit(prefix, items, suffix = "", separator: ", ", more_separator: " ")
       text = prefix.dup
       items.each_with_index do |item, index|
         rest = items.size - index - 1
-        more = rest.positive? ? " and #{rest} more" : ""
+        more = rest.positive? ? "#{more_separator}and #{rest} more" : ""
         candidate = "#{text}#{index.zero? ? '' : separator}#{item}"
 
         if "#{candidate}#{more}#{suffix}".length > X_POST_MAX_LENGTH
-          return "#{text} and #{items.size - index} more#{suffix}"
+          return "#{text}#{more_separator}and #{items.size - index} more#{suffix}"
         end
 
         text = candidate
