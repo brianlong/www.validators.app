@@ -26,8 +26,8 @@
             <tbody v-for="history in histories">
               <tr v-if="is_withdrawer_changed(history)">
                 <td v-if="standalone" class="word-break small" data-turbolinks="false">
-                  <span v-html="validator_link(history)"></span><br />
-                  <span v-html="vote_account_link(history)"></span>
+                  <a :href="validator_url(history.vote_account.validator.account, history.network)">{{ validator_display_name(history) }}</a><br />
+                  <a class="text-muted" :href="vote_account_url(history.vote_account.validator.account, history.vote_account.account, history.network)">{{ history.vote_account.account }}</a>
                 </td>
                 <td>Authorized Withdrawer</td>
                 <td class="word-break small">
@@ -42,8 +42,8 @@
               </tr>
               <tr v-if="is_voters_changed(history)">
                 <td v-if="standalone" class="word-break small" data-turbolinks="false">
-                  <span v-html="validator_link(history)"></span><br />
-                  <span v-html="vote_account_link(history)"></span>
+                  <a :href="validator_url(history.vote_account.validator.account, history.network)">{{ validator_display_name(history) }}</a><br />
+                  <a class="text-muted" :href="vote_account_url(history.vote_account.validator.account, history.vote_account.account, history.network)">{{ history.vote_account.account }}</a>
                 </td>
                 <td>Authorized Voters</td>
                 <td class="word-break small">
@@ -131,15 +131,8 @@
         return !this.arrays_equal(voters_before, voters_after)
       },
 
-      validator_link(history) {
-        let validator_url = this.validator_url(history.vote_account.validator.account, history.network);
-        let displayed_validator = history.vote_account.validator.name ? history.vote_account.validator.name : history.vote_account.validator.account;
-        return "<a href='" + validator_url + "'>" + displayed_validator + "</a>"
-      },
-
-      vote_account_link(history) {
-        let vote_account_url = this.vote_account_url(history.vote_account.validator.account, history.vote_account.account, history.network);
-        return "<a class='text-muted' href='" + vote_account_url + "'>" + history.vote_account.account + "</a>"
+      validator_display_name(history) {
+        return history.vote_account.validator.name || history.vote_account.validator.account
       },
 
       paginate() {
