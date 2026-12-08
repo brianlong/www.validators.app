@@ -462,4 +462,88 @@ class SolanaLogicTest < ActiveSupport::TestCase
     assert_equal "3.1.4", history.software_version
     assert_equal "ScoreClient", history.software_client
   end
+
+  test 'find_invalid_configs treats records with missing or unsigned identity key as invalid without failing' do
+    payload = @mainnet_initial_payload.merge(
+      program_accounts: [
+        config_account('ValidConfig1', [info_key, { 'pubkey' => 'ValidIdentity1', 'signer' => true }]),
+        config_account('ShortConfig1', [info_key]),
+        config_account('UnsignedConfig1', [info_key, { 'pubkey' => 'ValidIdentity1', 'signer' => false }]),
+        config_account('NoSignerFlagConfig1', [info_key, { 'pubkey' => 'ValidIdentity1' }]),
+        config_account('NilIdentityConfig1', [info_key, nil]),
+        config_account('EmptyKeysConfig1', [])
+      ]
+    )
+
+    p = Pipeline.new(200, payload).then(&find_invalid_configs)
+
+    assert_equal 200, p.code
+    assert_equal %w[ShortConfig1 UnsignedConfig1 NoSignerFlagConfig1 NilIdentityConfig1].sort, p.payload[:false_signers].keys.sort
+    assert_empty p.payload[:duplicated_configs]
+  end
+
+  test 'forged unsigned validator info does not overwrite validator data' do
+    validator = create(:validator, :mainnet, account: 'VictimIdentity1', name: 'Original')
+    payload = @mainnet_initial_payload.merge(
+      program_accounts: [
+        config_account('LegitConfig1', [info_key, { 'pubkey' => 'VictimIdentity1', 'signer' => true }]),
+        config_account('ForgedConfig1', [info_key, { 'pubkey' => 'VictimIdentity1', 'signer' => false }])
+      ],
+      validators_info: [
+        { 'identityPubkey' => 'VictimIdentity1', 'infoPubkey' => 'LegitConfig1', 'info' => { 'name' => 'Legit Name' } },
+        {
+          'identityPubkey' => 'VictimIdentity1',
+          'infoPubkey' => 'ForgedConfig1',
+          'info' => { 'name' => 'Forged <img src=x onerror="alert(1)">' }
+        }
+      ]
+    )
+
+    p = Pipeline.new(200, payload)
+                .then(&find_invalid_configs)
+                .then(&remove_invalid_configs)
+                .then(&validators_info_save)
+
+    assert_equal 200, p.code
+    assert_equal 'Legit Name', validator.reload.name
+    assert_equal 'LegitConfig1', validator.info_pub_key
+  end
+
+  test 'validators_info_save strips html from text fields' do
+    validator = create(:validator, :mainnet, account: 'HtmlIdentity1')
+    payload = @mainnet_initial_payload.merge(
+      validators_info: [
+        {
+          'identityPubkey' => 'HtmlIdentity1',
+          'infoPubkey' => 'HtmlConfig1',
+          'info' => {
+            'name' => 'Chorus & One <img src=x onerror="window.__pocVal=1">',
+            'keybaseUsername' => '</a><iframe srcdoc="<script>alert(1)</script>">keybase',
+            'details' => 'Fast &lt;img src=x onerror=alert(1)&gt; validator <b>since 2021</b>'
+          }
+        }
+      ]
+    )
+
+    p = Pipeline.new(200, payload).then(&validators_info_save)
+
+    assert_equal 200, p.code
+    validator.reload
+    assert_equal 'Chorus & One', validator.name
+    assert_equal 'keybase', validator.keybase_id
+    assert_equal 'Fast img src=x onerror=alert(1) validator since 2021', validator.details
+  end
+
+  private
+
+  def info_key
+    { 'pubkey' => 'Va1idator1nfo111111111111111111111111111111', 'signer' => false }
+  end
+
+  def config_account(pubkey, keys)
+    {
+      'pubkey' => pubkey,
+      'account' => { 'data' => { 'parsed' => { 'info' => { 'keys' => keys } } } }
+    }
+  end
 end
