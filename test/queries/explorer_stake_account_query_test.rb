@@ -87,6 +87,27 @@ class ExplorerStakeAccountQueryTest < ActiveSupport::TestCase
     assert_equal 3, explorer_stake_account.count
   end
 
+  test "ExplorerStakeAccountQuery returns accounts from last complete epoch and newer while gathering is in progress" do
+    complete_epoch = @epoch.epoch - 1
+    ExplorerStakeAccount.where(network: @network).update_all(epoch: complete_epoch)
+    ExplorerStakeAccount.where(stake_pubkey: %w[test_stake_pubkey_0 test_stake_pubkey_1]).update_all(epoch: @epoch.epoch)
+    create(:explorer_stake_account, network: @network, stake_pubkey: "closed_stake_pubkey", epoch: complete_epoch - 1)
+    create(:explorer_stake_account_history_stat, network: @network, epoch: complete_epoch, delegating_stake_accounts_count: 5)
+
+    explorer_stake_accounts = ExplorerStakeAccountQuery.new(network: @network).call[:explorer_stake_accounts]
+
+    assert_equal 5, explorer_stake_accounts.count
+    assert_not_includes explorer_stake_accounts.pluck(:stake_pubkey), "closed_stake_pubkey"
+  end
+
+  test "ExplorerStakeAccountQuery ignores stats below minimum accounts number" do
+    create(:explorer_stake_account_history_stat, network: @network, epoch: @epoch.epoch + 1, delegating_stake_accounts_count: 0)
+
+    explorer_stake_accounts = ExplorerStakeAccountQuery.new(network: @network).call[:explorer_stake_accounts]
+
+    assert_equal 5, explorer_stake_accounts.count
+  end
+
   test "ExplorerStakeAccountQuery returns only records with positive active_stake" do
     empty_stake_account = create(
       :explorer_stake_account,

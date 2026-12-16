@@ -60,15 +60,136 @@ class ImageProcessingHelperTest < ActiveSupport::TestCase
   test 'download_tmp_file returns nil for wrong type' do
     stub_request(:get, 'https://example.com/bad').to_return(body: 'bad', headers: { 'Content-Type' => 'text/html' })
     dummy = DummyImageObj.new('https://example.com/bad', 456)
-    assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    with_public_dns do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
   end
 
   test 'download_tmp_file downloads and saves actual image' do
     VCR.use_cassette('helpers/image_processing_helper/download_tmp_file') do
-      file = download_tmp_file('avatar_url', @dummy, @logger)
-      assert File.exist?(file)
-      assert_match(/dummyimageobj_123_tmp\.\w+/, file)
-      File.delete(file) if File.exist?(file)
+      with_public_dns do
+        file = download_tmp_file('avatar_url', @dummy, @logger)
+        assert File.exist?(file)
+        assert_match(/dummyimageobj_123_tmp\.\w+/, file)
+        File.delete(file) if File.exist?(file)
+      end
     end
+  end
+
+  test 'download_tmp_file rejects http urls' do
+    dummy = DummyImageObj.new('http://example.com/image.png', 456)
+    with_public_dns do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
+    assert_not_requested :get, 'http://example.com/image.png'
+  end
+
+  test 'download_tmp_file rejects hosts resolving to private addresses' do
+    %w[127.0.0.1 10.1.2.3 169.254.169.254 192.168.1.1 172.16.0.5 100.64.0.1 0.0.0.0 ::1 fd00::1 ::ffff:127.0.0.1].each do |address|
+      dummy = DummyImageObj.new('https://internal.example.com/image.png', 456)
+      stub(:resolve_host_addresses, [address]) do
+        assert_nil download_tmp_file('avatar_url', dummy, @logger), "expected #{address} to be blocked"
+      end
+    end
+    assert_not_requested :get, 'https://internal.example.com/image.png'
+  end
+
+  test 'download_tmp_file reports blocked urls to appsignal' do
+    dummy = DummyImageObj.new('http://example.com/image.png', 456)
+    reported = []
+
+    Appsignal.stub(:send_error, ->(error, &_block) { reported << error }) do
+      with_public_dns do
+        assert_nil download_tmp_file('avatar_url', dummy, @logger)
+      end
+    end
+
+    assert_equal 1, reported.size
+    assert_instance_of ImageProcessingHelper::UnsafeImageUrlError, reported.first
+  end
+
+  test 'download_tmp_file rejects host when any resolved address is private' do
+    dummy = DummyImageObj.new('https://mixed.example.com/image.png', 456)
+    stub(:resolve_host_addresses, ['93.184.216.34', '127.0.0.1']) do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
+    assert_not_requested :get, 'https://mixed.example.com/image.png'
+  end
+
+  test 'download_tmp_file does not follow redirects to private addresses' do
+    stub_request(:get, 'https://public.example.com/image.png')
+      .to_return(status: 302, headers: { 'Location' => 'https://internal.example.com/secret' })
+    resolver = ->(host) { host == 'internal.example.com' ? ['10.0.0.1'] : ['93.184.216.34'] }
+    dummy = DummyImageObj.new('https://public.example.com/image.png', 456)
+
+    stub(:resolve_host_addresses, resolver) do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
+    assert_not_requested :get, 'https://internal.example.com/secret'
+  end
+
+  test 'download_tmp_file does not follow redirects to http' do
+    stub_request(:get, 'https://public.example.com/image.png')
+      .to_return(status: 301, headers: { 'Location' => 'http://public.example.com/image.png' })
+    dummy = DummyImageObj.new('https://public.example.com/image.png', 456)
+
+    with_public_dns do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
+    assert_not_requested :get, 'http://public.example.com/image.png'
+  end
+
+  test 'download_tmp_file follows redirects to public https addresses' do
+    stub_request(:get, 'https://public.example.com/image.png')
+      .to_return(status: 302, headers: { 'Location' => 'https://cdn.example.com/image.png' })
+    stub_request(:get, 'https://cdn.example.com/image.png')
+      .to_return(body: 'png-bytes', headers: { 'Content-Type' => 'image/png' })
+    dummy = DummyImageObj.new('https://public.example.com/image.png', 789)
+
+    with_public_dns do
+      file = download_tmp_file('avatar_url', dummy, @logger)
+      assert File.exist?(file)
+      assert_equal 'png-bytes', File.read(file)
+      File.delete(file)
+    end
+  end
+
+  test 'download_tmp_file stops after too many redirects' do
+    stub_request(:get, 'https://loop.example.com/image.png')
+      .to_return(status: 302, headers: { 'Location' => 'https://loop.example.com/image.png' })
+    dummy = DummyImageObj.new('https://loop.example.com/image.png', 456)
+
+    with_public_dns do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
+    assert_requested :get, 'https://loop.example.com/image.png', times: ImageProcessingHelper::MAX_REDIRECTS + 1
+  end
+
+  test 'download_tmp_file rejects svg images' do
+    stub_request(:get, 'https://example.com/image.svg')
+      .to_return(body: '<svg onload="alert(1)"></svg>', headers: { 'Content-Type' => 'image/svg+xml' })
+    dummy_class = Class.new(DummyImageObj) { const_set(:IMAGE_TYPES, %w[image/png image/svg+xml].freeze) }
+    dummy = dummy_class.new('https://example.com/image.svg', 456)
+
+    with_public_dns do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
+  end
+
+  test 'download_tmp_file rejects files larger than the limit' do
+    oversized = (ImageProcessingHelper::MAX_DOWNLOAD_SIZE + 1).to_s
+    stub_request(:get, 'https://example.com/huge.png')
+      .to_return(body: 'x', headers: { 'Content-Type' => 'image/png', 'Content-Length' => oversized })
+    dummy = DummyImageObj.new('https://example.com/huge.png', 456)
+
+    with_public_dns do
+      assert_nil download_tmp_file('avatar_url', dummy, @logger)
+    end
+  end
+
+  private
+
+  def with_public_dns(&block)
+    stub(:resolve_host_addresses, ['93.184.216.34'], &block)
   end
 end

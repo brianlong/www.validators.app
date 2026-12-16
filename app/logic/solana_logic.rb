@@ -335,13 +335,16 @@ module SolanaLogic
       duplicated_configs = Hash.new
 
       data.each do |k, v|
-        next unless v.present?
+        next unless v.is_a?(Array) && v.any?
 
-        # Find false signers.
-        false_signers[k] = v[1] if v[1]['signer'] == false
+        identity = v[1]
+        unless identity.is_a?(Hash) && identity['signer'] == true
+          false_signers[k] = identity
+          next
+        end
 
         # Add config key to array of keys for validator's pubkey.
-        validator_key = v[1]['pubkey']
+        validator_key = identity['pubkey']
         duplicated_count[validator_key] << k
 
         # If validator has more than one config pubkey
@@ -683,11 +686,8 @@ module SolanaLogic
         )
         next unless validator
 
-        utf_8_name = result['info']['name'].to_s.encode_utf_8.strip
-        validator.name = utf_8_name unless utf_8_name.to_s.downcase.include?('script')
-
-        keybase_name = result['info']['keybaseUsername'].to_s.strip
-        validator.keybase_id = keybase_name unless keybase_name.to_s.downcase.include?('script')
+        validator.name = sanitize_validator_info_text(result['info']['name'])
+        validator.keybase_id = sanitize_validator_info_text(result['info']['keybaseUsername'])
 
         avatar_url = result['info']['iconUrl'].to_s.strip
         if avatar_url.present? && url_valid?(avatar_url)
@@ -699,8 +699,7 @@ module SolanaLogic
           validator.www_url = www_url
         end
 
-        utf_8_details = result['info']['details'].to_s.encode_utf_8.strip[0..254]
-        validator.details = utf_8_details unless utf_8_details.to_s.downcase.include?('script')
+        validator.details = sanitize_validator_info_text(result['info']['details'])[0..254]
 
         validator.info_pub_key = result['infoPubkey'].strip
 
@@ -771,6 +770,10 @@ module SolanaLogic
         validator
       end
     end.compact
+  end
+
+  def sanitize_validator_info_text(value)
+    Loofah.fragment(value.to_s.encode_utf_8).text(encode_special_chars: false).gsub(/[<>]/, '').strip
   end
 
   def url_valid?(url)

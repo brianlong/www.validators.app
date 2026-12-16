@@ -32,7 +32,7 @@ class GatherExplorerStakeAccountsService
       @config_urls
     ) unless @stake_accounts.present?
 
-    @logger.info("total results from solana stakes: #{@stake_accounts.count}}")
+    @logger.info("total results from solana stakes: #{@stake_accounts.count}")
   end
 
   def update_stake_accounts
@@ -42,8 +42,11 @@ class GatherExplorerStakeAccountsService
       updated_stake_accounts = []
       @logger.info("processing batch #{batch_no} of #{(@stake_accounts.count / BATCH_SIZE.to_f).ceil}")
 
-      batch.compact.each do |acc|
-        esa = ExplorerStakeAccount.find_or_initialize_by(
+      batch = batch.compact
+      existing_accounts = existing_accounts_for(batch)
+
+      batch.each do |acc|
+        esa = existing_accounts[acc["stakePubkey"]] || ExplorerStakeAccount.new(
           stake_pubkey: acc["stakePubkey"],
           network: @network
         )
@@ -71,10 +74,18 @@ class GatherExplorerStakeAccountsService
     end
   end
 
+  def existing_accounts_for(batch)
+    ExplorerStakeAccount.where(network: @network, stake_pubkey: batch.map { |acc| acc["stakePubkey"] })
+                        .order(:id)
+                        .each_with_object({}) { |esa, accounts| accounts[esa.stake_pubkey] ||= esa }
+  end
+
   def save_stake_accounts(esa_batch)
-    unless @demo
+    return if @demo
+
+    ExplorerStakeAccount.transaction do
       esa_batch.each(&:save!)
-      @logger.info("saved #{esa_batch.count} stake accounts")
     end
+    @logger.info("saved #{esa_batch.count} stake accounts")
   end
 end

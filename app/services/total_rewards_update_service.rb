@@ -3,10 +3,26 @@
 class TotalRewardsUpdateService
   include SolanaRequestsLogic
 
-  def initialize(network, stake_accounts, solana_url = nil)
+  RECENT_DEACTIVATION_EPOCHS = 2
+
+  def self.from_explorer_stake_accounts(network, explorer_epoch)
+    rewarded_epoch = explorer_epoch - 1
+    explorer_stake_accounts = ExplorerStakeAccount.where(network: network, epoch: explorer_epoch)
+    return if explorer_stake_accounts.count < ExplorerStakeAccountQuery::MIN_ACCOUNTS_NUMBER
+
+    stake_accounts = explorer_stake_accounts.where(
+      "deactivation_epoch IS NULL OR deactivation_epoch >= ?",
+      rewarded_epoch - RECENT_DEACTIVATION_EPOCHS
+    ).pluck(:stake_pubkey)
+
+    new(network, stake_accounts, epoch: rewarded_epoch)
+  end
+
+  def initialize(network, stake_accounts, solana_url = nil, epoch: nil)
     @network = network
     @stake_accounts = stake_accounts
     @solana_url = solana_url ? [solana_url] : NETWORK_URLS[@network]
+    @epoch = epoch
   end
 
   def call
@@ -26,7 +42,7 @@ class TotalRewardsUpdateService
   def total_rewards_from_vote_accounts(epoch)
     rewards_sum = 0
     vote_accounts = VoteAccount.where(network: @network).pluck(:account)
-    vote_accounts&.in_groups_of(1000) do |vote_account_batch|
+    vote_accounts&.in_groups_of(INFLATION_REWARD_BATCH_SIZE) do |vote_account_batch|
       epoch_rewards(epoch.epoch, vote_account_batch.compact).each_with_index do |acc, index|
         if acc && acc["amount"] && acc["postBalance"]    
           rewards_sum += acc["amount"].to_i 
@@ -38,7 +54,7 @@ class TotalRewardsUpdateService
 
   def total_rewards_from_stake_accounts(epoch)
     rewards_sum = 0
-    @stake_accounts&.in_groups_of(1000) do |stake_account_batch|
+    @stake_accounts&.in_groups_of(INFLATION_REWARD_BATCH_SIZE) do |stake_account_batch|
       epoch_rewards(epoch.epoch, stake_account_batch.compact).each_with_index do |acc, index|
         if acc && acc["amount"] && acc["postBalance"]    
           rewards_sum += acc["amount"].to_i 
@@ -55,8 +71,11 @@ class TotalRewardsUpdateService
   end
 
   def completed_epoch
-    @completed_epoch ||= EpochWallClock.where(network: @network)
-                                       .last(2).first
+    @completed_epoch ||= if @epoch
+                           EpochWallClock.find_by(network: @network, epoch: @epoch)
+                         else
+                           EpochWallClock.where(network: @network).last(2).first
+                         end
   end
 
   def epoch_rewards(epoch, stake_accounts)

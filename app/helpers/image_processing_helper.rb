@@ -4,17 +4,32 @@ module ImageProcessingHelper
   require "digest/md5"
   require "open-uri"
   require "image_processing/mini_magick"
+  require "resolv"
+  require "ipaddr"
 
   IMAGE_SIZE_LIMIT = [320, 320].freeze
+  MAX_DOWNLOAD_SIZE = 5.megabytes
+  MAX_REDIRECTS = 3
+  OPEN_TIMEOUT = 5
+  READ_TIMEOUT = 10
+  BLOCKED_CONTENT_TYPES = %w[image/svg+xml].freeze
+  BLOCKED_IP_RANGES = %w[
+    0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12
+    192.0.0.0/24 192.0.2.0/24 192.168.0.0/16 198.18.0.0/15 198.51.100.0/24
+    203.0.113.0/24 224.0.0.0/4 240.0.0.0/4
+    ::/128 ::1/128 64:ff9b::/96 fc00::/7 fe80::/10 ff00::/8
+  ].map { |range| IPAddr.new(range) }.freeze
+
+  class UnsafeImageUrlError < StandardError; end
 
   # Downloads a temporary file from the given URL attribute if it is a valid image type.
   def download_tmp_file(url_attr_name, obj_with_image, logger = Rails.logger)
     return unless obj_with_image.send(url_attr_name).present?
 
-    download = URI.open(obj_with_image.send(url_attr_name))
-    file_type = download.meta["content-type"].to_s
+    download = safe_image_download(obj_with_image.send(url_attr_name))
+    file_type = download.meta["content-type"].to_s.split(";").first.to_s.strip.downcase
 
-    if file_type.in?(obj_with_image.class::IMAGE_TYPES)
+    if file_type.in?(obj_with_image.class::IMAGE_TYPES) && !file_type.in?(BLOCKED_CONTENT_TYPES)
       tmp_file = set_tmp_file_path(file_type, obj_with_image)
       IO.copy_stream(download, tmp_file)
       tmp_file
@@ -22,6 +37,67 @@ module ImageProcessingHelper
       logger.error("Error downloading file for #{obj_with_image.class.name.downcase} #{obj_with_image.id}: incorrect file type #{file_type}")
       nil
     end
+  rescue UnsafeImageUrlError => e
+    logger.error("Error downloading file for #{obj_with_image.class.name.downcase} #{obj_with_image.id}: #{e.message}")
+    Appsignal.send_error(e) do |transaction|
+      transaction.add_tags(
+        object_type: obj_with_image.class.name,
+        object_id: obj_with_image.id,
+        image_url: obj_with_image.send(url_attr_name).to_s
+      )
+    end
+    nil
+  end
+
+  # Downloads the image over HTTPS only, from public IP addresses only, validating each redirect hop.
+  def safe_image_download(url)
+    uri = safe_image_uri(url)
+
+    MAX_REDIRECTS.succ.times do
+      begin
+        return uri.open(
+          redirect: false,
+          open_timeout: OPEN_TIMEOUT,
+          read_timeout: READ_TIMEOUT,
+          content_length_proc: ->(size) { check_download_size(size) },
+          progress_proc: ->(size) { check_download_size(size) }
+        )
+      rescue OpenURI::HTTPRedirect => e
+        uri = safe_image_uri(e.uri.to_s)
+      end
+    end
+
+    raise UnsafeImageUrlError, "too many redirects for #{url}"
+  end
+
+  def safe_image_uri(url)
+    uri = URI.parse(url.to_s.strip)
+    raise UnsafeImageUrlError, "only https urls are allowed: #{url}" unless uri.is_a?(URI::HTTPS) && uri.host.present?
+
+    addresses = resolve_host_addresses(uri.host)
+    raise UnsafeImageUrlError, "cannot resolve host: #{uri.host}" if addresses.empty?
+
+    if addresses.any? { |address| blocked_ip?(address) }
+      raise UnsafeImageUrlError, "host resolves to a non-public address: #{uri.host}"
+    end
+
+    uri
+  rescue URI::InvalidURIError, IPAddr::InvalidAddressError
+    raise UnsafeImageUrlError, "invalid url: #{url}"
+  end
+
+  def resolve_host_addresses(host)
+    Resolv.getaddresses(host)
+  end
+
+  def blocked_ip?(address)
+    ip = IPAddr.new(address)
+    ip = ip.native if ip.ipv6? && ip.ipv4_mapped?
+    BLOCKED_IP_RANGES.any? { |range| range.family == ip.family && range.include?(ip) }
+  end
+
+  def check_download_size(size)
+    raise UnsafeImageUrlError, "file is larger than #{MAX_DOWNLOAD_SIZE} bytes" if size.to_i > MAX_DOWNLOAD_SIZE
   end
 
   # Returns the temporary file path for a given file type and object.
