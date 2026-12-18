@@ -4,7 +4,7 @@ import TurbolinksAdapter from 'vue-turbolinks';
 
 Vue.use(TurbolinksAdapter);
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   new Vue({
     el: '#historical-sol-prices-component',
     render(createElement) {

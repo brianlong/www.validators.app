@@ -91,7 +91,7 @@
 
               <tr>
                 <td><strong>Data Center:</strong></td>
-                <td data-turbolinks="false">
+                <td data-turbo="false">
                   <a :href="data_center_link(validator)" v-if="validator.dch_data_center_key">
                     {{ validator.dch_data_center_key}}
                   </a>
@@ -136,7 +136,7 @@
                   <strong>Vote Account:</strong>
                 </td>
                 <td class="small word-break">
-                  <a :href="vote_account_path(validator)" data-turbolinks=false v-if="validator.vote_account_active">
+                  <a :href="vote_account_path(validator)" data-turbo=false v-if="validator.vote_account_active">
                     {{ validator.vote_account_active.account }}
                   </a>
                 </td>
@@ -151,7 +151,7 @@
 
               <tr>
                 <td><strong>Commission:</strong></td>
-                <td :class="commission_class" data-turbolinks="false">
+                <td :class="commission_class" data-turbo="false">
                   {{ score.commission }}&percnt;
                   <a :href="commission_histories_path(validator)" class="small" v-if="validator.commission_histories_exist">
                     (See commission changes)
@@ -161,7 +161,7 @@
 
               <tr v-if="validator.jito">
                 <td><strong>Jito Commission:</strong></td>
-                <td :class="commission_class" data-turbolinks="false">
+                <td :class="commission_class" data-turbo="false">
                   {{ validator.jito_commission / 100 }}&percnt;
                 </td>
               </tr>
@@ -228,7 +228,7 @@
       <div>
         <a :href="go_back_link"
            class="btn btn-sm btn-secondary"
-           data-turbolinks="false">
+           data-turbo="false">
              Back to All Validators
         </a>
       </div>
@@ -252,7 +252,7 @@
 
     <a :href="go_back_link"
         class="btn btn-sm btn-secondary mb-4"
-        data-turbolinks="false">
+        data-turbo="false">
       Back to All Validators
     </a>
 
@@ -267,7 +267,7 @@
 
     <a :href="go_back_link"
         class="btn btn-sm btn-secondary"
-        data-turbolinks="false">
+        data-turbo="false">
       Back to All Validators
     </a>
 

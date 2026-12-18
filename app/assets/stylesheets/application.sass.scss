@@ -13,7 +13,6 @@
  */
 
 
-@import "assets/@fortawesome/fontawesome-free/css/all.css";
 @import "variables";
 @import "typography";
 @import "buttons";
@@ -66,7 +65,7 @@ body {
   height: 100vh;
   right: 0;
   top: 0;
-  background: url(asset_path("background.svg")) no-repeat top right;
+  background: url("background.svg") no-repeat top right;
   background-size: contain;
   @media(max-width: $screen-md-max) {
     width: 130vw;

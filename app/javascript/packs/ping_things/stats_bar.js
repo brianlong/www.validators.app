@@ -15,7 +15,7 @@ Vue.use(ActionCableVue, {
   connectImmediately: true,
 });
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   const pt_stats = new Vue({
     el: '#ping-thing-stats',
     components: {

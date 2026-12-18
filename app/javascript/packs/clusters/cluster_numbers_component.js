@@ -12,7 +12,7 @@ Vue.use(ActionCableVue, {
   connectImmediately: true,
 });
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   const chindex = new Vue({
     el: '#cluster-numbers-component',
     store,

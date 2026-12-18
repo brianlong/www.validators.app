@@ -5,7 +5,7 @@ import store from "../stores/main_store.js";
 
 Vue.use(TurbolinksAdapter);
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   const chindex = new Vue({
     el: '#epoch-stats-component',
     store,

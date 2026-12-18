@@ -3,8 +3,10 @@
 // a relevant structure within app/javascript and only use these pack files to reference
 // that code so it'll be compiled.
 
+import { Turbo } from "@hotwired/turbo-rails"
+
 require("@rails/ujs").start()
-require("turbolinks").start()
+Turbo.config.forms.mode = "off"
 require("@rails/activestorage").start()
 require("channels")
 var moment = require('moment');

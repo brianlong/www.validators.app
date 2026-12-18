@@ -20,9 +20,10 @@ def array_average(array)
   array.compact!
 
   return nil if array.empty?
-  return nil if array.sum.nil?
 
-  array.sum.to_i / array.size.to_f
+  total = array.sum { |value| value.is_a?(Numeric) ? value : value.to_s.to_i }
+
+  total.to_i / array.size.to_f
 end
 
 def array_median(array)

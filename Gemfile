@@ -26,7 +26,7 @@ gem 'eventmachine', '~> 1.2.7'
 gem 'actionview', '>= 6.1'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 6.1'
+gem 'rails', '~> 7.0.0'
 gem 'rack', '= 2.2.8'
 gem 'concurrent-ruby', '= 1.3.4'
 
@@ -36,14 +36,16 @@ gem 'mysql2', '>= 0.5.6'
 # Use Passenger as the app server
 # gem 'passenger'
 
-# Use SCSS for stylesheets
-gem 'sass-rails', '>= 6'
+# Bundle CSS with Dart Sass into app/assets/builds. Read more: https://github.com/rails/cssbundling-rails
+gem 'cssbundling-rails', '~> 1.4'
+
+gem 'sprockets-rails', '~> 3.5', '>= 3.5.2'
 
 # Bundle JavaScript with webpack into app/assets/builds. Read more: https://github.com/rails/jsbundling-rails
 gem 'jsbundling-rails', '~> 1.3'
 
-# Turbolinks makes navigating your web application faster. Read more: https://github.com/turbolinks/turbolinks
-gem 'turbolinks', '~> 5'
+# Hotwire's SPA-like page accelerator. Read more: https://turbo.hotwired.dev
+gem 'turbo-rails', '~> 2.0'
 
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
 gem 'jbuilder', '~> 2.11'
@@ -157,7 +159,7 @@ group :development, :test do
 end
 
 group :development do
-  gem 'listen', '>= 3.0.5', '< 3.2'
+  gem 'listen', '~> 3.9'
   # Access an interactive console on exception pages or by calling 'console'
   # anywhere in the code.
   gem 'web-console', '>= 4.2.1'

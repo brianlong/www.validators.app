@@ -12,7 +12,7 @@ Vue.use(ActionCableVue, {
   connectImmediately: true,
 });
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   new Vue({
     el: '#circulating-supply-component',
     store,

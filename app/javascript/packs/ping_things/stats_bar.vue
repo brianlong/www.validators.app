@@ -1,6 +1,6 @@
 <template>
   <div class="card mb-4">
-    <div class="card-content pb-0" v-if="titleVisible" data-turbolinks="false">
+    <div class="card-content pb-0" v-if="titleVisible" data-turbo="false">
       <div class="text-center mb-3">
         <h2 class="h5 mb-2">Recent TX Confirmation Time&nbsp;Stats</h2>
         <a class="small" :href="pt_url">See details on the Ping Thing page</a>

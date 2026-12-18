@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-document.addEventListener("turbolinks:load", function() {
+document.addEventListener("turbo:load", function() {
   document.querySelectorAll(".watch-button").forEach(element => {
     element.addEventListener("click", function() {
       let btn = this;

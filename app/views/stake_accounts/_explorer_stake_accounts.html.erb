@@ -19,7 +19,7 @@
                 title: e_stake_acc.stake_pubkey
             %>
           </td>
-          <td data-turbolinks="false">
+          <td data-turbo="false">
             <% validator = VoteAccount.find_by(account: e_stake_acc.delegated_vote_account_address, network: params[:network])&.validator %>
             <% if validator %>
               <%= link_to displayed_validator_name(validator),
@@ -51,7 +51,7 @@
             <% if stake_acc = @stake_accounts.find_by(stake_pubkey: e_stake_acc.stake_pubkey) %>
               <% logo = stake_pool_logos([stake_acc.stake_pool&.name])&.first %>
               <% if logo %>
-                <%= link_to stake_pools_path, data: { turbolinks: false } do%>
+                <%= link_to stake_pools_path, data: { turbo: false } do%>
                   <%= image_tag(logo[:image],
                                 class: 'img-xs',
                                 title: logo[:name] + " stake pool",

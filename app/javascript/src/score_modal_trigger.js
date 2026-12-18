@@ -1,4 +1,4 @@
-document.addEventListener("turbolinks:load", function() {
+document.addEventListener("turbo:load", function() {
   document.querySelectorAll(".modal-trigger").forEach(modal_trigger => {
     modal_trigger.addEventListener("click", function(event) {
       event.preventDefault();
