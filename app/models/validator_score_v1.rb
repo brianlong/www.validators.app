@@ -122,15 +122,15 @@ class ValidatorScoreV1 < ApplicationRecord
   has_one :validator_ip_active, through: :validator
   has_one :data_center, through: :validator
 
-  serialize :root_distance_history, JSON
-  serialize :vote_distance_history, JSON
-  serialize :skipped_slot_history, JSON
-  serialize :skipped_after_history, JSON
-  serialize :skipped_vote_history, JSON
-  serialize :skipped_vote_percent_moving_average_history, JSON
-  serialize :skipped_slot_moving_average_history, JSON
-  serialize :skipped_after_moving_average_history, JSON
-  serialize :vote_latency_history, JSON
+  serialize :root_distance_history, coder: JSON
+  serialize :vote_distance_history, coder: JSON
+  serialize :skipped_slot_history, coder: JSON
+  serialize :skipped_after_history, coder: JSON
+  serialize :skipped_vote_history, coder: JSON
+  serialize :skipped_vote_percent_moving_average_history, coder: JSON
+  serialize :skipped_slot_moving_average_history, coder: JSON
+  serialize :skipped_after_moving_average_history, coder: JSON
+  serialize :vote_latency_history, coder: JSON
 
   delegate :data_center, to: :validator, prefix: true, allow_nil: true
 

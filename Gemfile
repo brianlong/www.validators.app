@@ -26,7 +26,7 @@ gem 'eventmachine', '~> 1.2.7'
 gem 'actionview', '>= 6.1'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 7.0.0'
+gem 'rails', '~> 7.2.4'
 gem 'rack', '= 2.2.8'
 gem 'concurrent-ruby', '= 1.3.4'
 

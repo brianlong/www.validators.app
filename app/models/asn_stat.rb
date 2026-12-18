@@ -18,5 +18,5 @@
 #  index_asn_stats_on_network  (network)
 #
 class AsnStat < ApplicationRecord
-  serialize :data_centers, JSON
+  serialize :data_centers, coder: JSON
 end

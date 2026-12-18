@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Validators.app (https://www.validators.app/) is a Rails 7.0 app that tracks and scores Solana
+Validators.app (https://www.validators.app/) is a Rails 7.2 app that tracks and scores Solana
 validators. It ingests data from Solana RPC nodes (mainnet, testnet) via
 long-running daemons, stores it in MySQL, computes validator scores/stats in background jobs, and
 serves a web UI + JSON API on top of it.

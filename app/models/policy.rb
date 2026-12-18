@@ -32,14 +32,14 @@
 class Policy < ApplicationRecord
   include ImageAttachment
   
-  serialize :token_holders, JSON
+  serialize :token_holders, coder: JSON
 
   has_many :policy_identities, dependent: :destroy
   has_many :validators, through: :policy_identities
 
   validates :pubkey, presence: true, uniqueness: true
 
-  enum kind: { v1: 0, v2: 1 }
+  enum :kind, { v1: 0, v2: 1 }
 
   #default_scope { where(kind: :v2) }
   scope :v2, -> { where(kind: :v2) }

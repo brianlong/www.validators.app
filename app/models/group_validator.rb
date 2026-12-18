@@ -20,5 +20,5 @@ class GroupValidator < ApplicationRecord
   belongs_to :group
   belongs_to :validator
 
-  serialize :link_reason, JSON
+  serialize :link_reason, coder: JSON
 end

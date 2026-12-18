@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_09_16_102802) do
+ActiveRecord::Schema[7.2].define(version: 2026_09_16_102802) do
   create_table "blockchain_mainnet_block_archives", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "slot_number"
     t.string "blockhash"
@@ -168,5 +168,4 @@ ActiveRecord::Schema[7.0].define(version: 2026_09_16_102802) do
     t.string "recent_blockhash"
     t.index ["block_id"], name: "index_blockchain_testnet_transactions_on_block_id"
   end
-
 end
