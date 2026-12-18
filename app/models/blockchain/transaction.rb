@@ -17,8 +17,8 @@ class Blockchain::Transaction < ApplicationRecord
 
   connects_to database: { writing: :blockchain, reading: :blockchain }
   
-  serialize :pre_balances, JSON
-  serialize :post_balances, JSON
+  serialize :pre_balances, coder: JSON
+  serialize :post_balances, coder: JSON
 
   class << self
     def network(network)

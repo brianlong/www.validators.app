@@ -38,7 +38,7 @@ class Validator < ApplicationRecord
   include AvatarAttachment
   include Rails.application.routes.url_helpers
 
-  enum doublezero_type: { default: 0, legacy: 1 }
+  enum :doublezero_type, { default: 0, legacy: 1 }
 
   FIELDS_FOR_API = %i[
     account
@@ -103,7 +103,7 @@ class Validator < ApplicationRecord
   scope :for_api, -> { select(FIELDS_FOR_API) }
   scope :jito_maximum_commission, -> { where(jito: true).where("jito_commission <= ?", MAXIMUM_JITO_COMMISSION) }
 
-  serialize :stake_pools_list, Array, default: []
+  serialize :stake_pools_list, type: Array, coder: YAML, default: []
 
   delegate :data_center_key, to: :data_center_host, prefix: :dch, allow_nil: true
   delegate :address, to: :validator_ip_active, prefix: :vip, allow_nil: true

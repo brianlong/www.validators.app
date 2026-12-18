@@ -36,7 +36,7 @@
 class Batch < ApplicationRecord
   before_create :create_uuid
 
-  serialize :software_versions, JSON
+  serialize :software_versions, coder: JSON
 
   def self.last_scored(network)
     where('network = ? and scored_at IS NOT NULL', network).last

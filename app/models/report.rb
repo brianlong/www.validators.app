@@ -20,5 +20,5 @@
 #  index_reports_on_network_and_name_and_created_at  (network,name,created_at)
 #
 class Report < ApplicationRecord
-  serialize :payload, JSON
+  serialize :payload, coder: JSON
 end

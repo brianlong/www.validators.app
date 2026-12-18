@@ -47,7 +47,7 @@ class VoteAccount < ApplicationRecord
     end
   end
 
-  serialize :authorized_voters, JSON
+  serialize :authorized_voters, coder: JSON
 
   scope :for_api, -> { select(FIELDS_FOR_API).order(updated_at: :asc) }
   scope :active, -> { where(is_active: true) }

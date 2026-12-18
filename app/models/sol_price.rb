@@ -33,6 +33,6 @@ class SolPrice < ApplicationRecord
     average_price
   ].freeze
   
-  enum exchange: EXCHANGES.to_h { |el| [el, EXCHANGES.find_index(el)] }, _prefix: true
-  enum currency: CURRENCIES.to_h { |el| [el, CURRENCIES.find_index(el)] }, _prefix: true
+  enum :exchange, EXCHANGES.to_h { |el| [el, EXCHANGES.find_index(el)] }, prefix: true
+  enum :currency, CURRENCIES.to_h { |el| [el, CURRENCIES.find_index(el)] }, prefix: true
 end

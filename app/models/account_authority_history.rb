@@ -25,8 +25,8 @@
 class AccountAuthorityHistory < ApplicationRecord
   belongs_to :vote_account
 
-  serialize :authorized_voters_before, JSON
-  serialize :authorized_voters_after, JSON
+  serialize :authorized_voters_before, coder: JSON
+  serialize :authorized_voters_after, coder: JSON
 
   API_FIELDS = %i[
     authorized_voters_after
