@@ -4,7 +4,7 @@
 <header>
   <nav class="navbar navbar-expand-lg">
     <div class="container">
-      <%= link_to root_url(network: params[:network]), title: "Go to Home Page", class: "navbar-brand", "data-turbolinks": "false" do %>
+      <%= link_to root_url(network: params[:network]), title: "Go to Home Page", class: "navbar-brand", "data-turbo": "false" do %>
         <%= image_tag 'VA-White-min.png', alt: "Link to Home Page" %>
       <% end %>
 
@@ -17,15 +17,15 @@
       <div class="collapse navbar-collapse" id="navbarText">
         <ul class="navbar-nav ms-auto">
           <li class="nav-item">
-            <%= link_to "Validators", validators_path(network: params[:network]), class: 'nav-link', "data-turbolinks": "false" %>
+            <%= link_to "Validators", validators_path(network: params[:network]), class: 'nav-link', "data-turbo": "false" %>
           </li>
           <li class="nav-item">
-            <%= link_to "Getting Started", faq_path, class: 'nav-link', "data-turbolinks": "false" %>
+            <%= link_to "Getting Started", faq_path, class: 'nav-link', "data-turbo": "false" %>
           </li>
           <li class="nav-item">
             <%= link_to "Support Block Logic",
                         validator_path(network: "mainnet", account: "DDnAqxJVFo2GVTujibHt5cjevHMSE9bo8HJaydHoshdp"),
-                        class: "btn btn-lg btn-secondary", "data-turbolinks": "false" %>
+                        class: "btn btn-lg btn-secondary", "data-turbo": "false" %>
           </li>
           <div id="validator-searcher-btn"></div>
         </ul>

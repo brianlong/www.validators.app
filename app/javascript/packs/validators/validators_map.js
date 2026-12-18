@@ -14,7 +14,7 @@ Vue.use(ActionCableVue, {
   connectImmediately: true,
 });
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   new Vue({
     el: '#validators-map',
     store,

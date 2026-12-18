@@ -4,7 +4,7 @@ https://www.validators.app/
 
 ## System dependencies
   - Ruby 3.3.14 (see `.ruby-version` file)
-  - Rails 6.1+
+  - Rails 7.0
   - MySQL 8
   - Redis/Valkey 7+
   - Node 20+

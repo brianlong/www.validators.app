@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Validators.app (https://www.validators.app/) is a Rails 6.1 app that tracks and scores Solana
+Validators.app (https://www.validators.app/) is a Rails 7.0 app that tracks and scores Solana
 validators. It ingests data from Solana RPC nodes (mainnet, testnet) via
 long-running daemons, stores it in MySQL, computes validator scores/stats in background jobs, and
 serves a web UI + JSON API on top of it.
 
 ## Common commands
 
-Run the app (Rails server + webpack watch + Sidekiq via foreman):
+Run the app (Rails server + webpack and Sass watchers + Sidekiq via foreman):
 ```
 ./bin/dev
 ```
@@ -149,6 +149,14 @@ daemons), `app/logic/report_logic.rb`.
   Every bundle is listed explicitly in `entries` in `webpack.config.js` (a new file in
   `app/javascript/packs` is not an entry by itself); `@solana/web3.js` / `@solana/kit` are used
   client-side for chain interaction where relevant.
+- Styles are SCSS in `app/assets/stylesheets` (entry `application.sass.scss`), compiled by Dart Sass via
+  `cssbundling-rails` (`yarn build:css`) into `app/assets/builds/application.css`. Use plain `url("image.svg")`
+  for images, Sprockets rewrites it to the digested path. The `sass` package is pinned to 1.x because
+  the stylesheets rely on `@import` and global color functions (`darken`, `lighten`) removed in Dart Sass 2.
+  Font Awesome is served as a separate Sprockets stylesheet straight from `node_modules`.
+- Page navigation uses Turbo Drive (`turbo-rails`) with form handling turned off
+  (`Turbo.config.forms.mode = "off"`) and link prefetch disabled. Vue roots mount on `turbo:load` and are
+  torn down by `vue-turbolinks`, which supports Turbo. Most layout links opt out with `data-turbo="false"`.
 
 ## Notes specific to this codebase
 

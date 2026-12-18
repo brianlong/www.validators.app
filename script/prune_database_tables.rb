@@ -3,7 +3,7 @@
 # RAILS_ENV=production bundle exec ruby script/prune_database_tables.rb
 require File.expand_path('../config/environment', __dir__)
 
-sixty_days_ago = (Date.today - 60.days).to_s(:db)
+sixty_days_ago = (Date.today - 60.days).to_fs(:db)
 
 [
   Batch,

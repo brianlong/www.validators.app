@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_10_21_000000) do
-
+ActiveRecord::Schema[7.0].define(version: 2026_12_18_140916) do
   create_table "account_authority_histories", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "authorized_withdrawer_before"
     t.string "authorized_withdrawer_after"
@@ -19,8 +18,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.text "authorized_voters_after"
     t.bigint "vote_account_id", null: false
     t.string "network"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["vote_account_id"], name: "index_account_authority_histories_on_vote_account_id"
   end
 
@@ -29,7 +28,7 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "record_type", null: false
     t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
-    t.datetime "created_at", null: false
+    t.datetime "created_at", precision: nil, null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
@@ -40,8 +39,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "content_type"
     t.text "metadata"
     t.bigint "byte_size", null: false
-    t.string "checksum", null: false
-    t.datetime "created_at", null: false
+    t.string "checksum"
+    t.datetime "created_at", precision: nil, null: false
     t.string "service_name", null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
@@ -55,13 +54,13 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
   create_table "asn_stats", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.float "average_score"
     t.integer "traits_autonomous_system_number"
-    t.datetime "calculated_at"
+    t.datetime "calculated_at", precision: nil
     t.integer "population"
     t.float "active_stake"
     t.text "data_centers"
     t.string "network"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["network"], name: "index_asn_stats_on_network"
   end
 
@@ -79,7 +78,7 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "comment"
     t.string "remote_address"
     t.string "request_uuid"
-    t.datetime "created_at"
+    t.datetime "created_at", precision: nil
     t.index ["associated_type", "associated_id"], name: "associated_index"
     t.index ["auditable_type", "auditable_id", "version"], name: "auditable_index"
     t.index ["created_at"], name: "index_audits_on_created_at"
@@ -89,11 +88,11 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
 
   create_table "batches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "uuid"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
-    t.datetime "gathered_at"
-    t.datetime "scored_at"
+    t.datetime "gathered_at", precision: nil
+    t.datetime "scored_at", precision: nil
     t.float "root_distance_all_average"
     t.integer "root_distance_all_median"
     t.float "vote_distance_all_average"
@@ -116,8 +115,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "height"
     t.bigint "parent_slot"
     t.bigint "block_time"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "blockchain_mainnet_slot_archives", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -125,8 +124,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "leader"
     t.integer "epoch"
     t.integer "status", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "blockchain_mainnet_transaction_archives", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -139,8 +138,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "account_key_3"
     t.integer "epoch"
     t.bigint "block_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "blockchain_testnet_block_archives", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -150,8 +149,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "height"
     t.bigint "parent_slot"
     t.bigint "block_time"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "blockchain_testnet_slot_archives", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -159,8 +158,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "leader"
     t.integer "epoch"
     t.integer "status", default: 0
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "blockchain_testnet_transaction_archives", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -173,15 +172,15 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "account_key_3"
     t.integer "epoch"
     t.bigint "block_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "cluster_stats", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "total_active_stake"
     t.string "network"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.json "root_distance"
     t.json "vote_distance"
     t.json "skipped_slots"
@@ -200,8 +199,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "payload_version"
     t.text "payload", size: :long
     t.string "ip_address"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_collectors_on_user_id"
   end
 
@@ -210,8 +209,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.float "commission_before"
     t.float "commission_after"
     t.string "batch_uuid"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
     t.integer "epoch"
     t.float "epoch_completion"
@@ -231,15 +230,15 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "email_address_encrypted_iv"
     t.string "telephone_encrypted_iv"
     t.string "comments_encrypted_iv"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "data_center_hosts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "data_center_id"
     t.string "host"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["data_center_id", "host"], name: "index_data_center_hosts_on_data_center_id_and_host", unique: true
   end
 
@@ -248,8 +247,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "gossip_nodes_count"
     t.integer "validators_count"
     t.string "network"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "active_validators_count"
     t.integer "active_gossip_nodes_count"
     t.float "active_validators_stake", default: 0.0
@@ -294,8 +293,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "subdivision_geoname_id"
     t.integer "subdivision_name"
     t.string "data_center_key"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["data_center_key", "traits_autonomous_system_number", "traits_autonomous_system_organization", "country_iso_code"], name: "index_data_centers_for_grouping"
     t.index ["traits_autonomous_system_number"], name: "index_data_centers_on_traits_autonomous_system_number"
   end
@@ -306,8 +305,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "current_slot"
     t.integer "slot_index"
     t.integer "slots_in_epoch"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
     t.index ["network", "batch_uuid"], name: "index_epoch_histories_on_network_and_batch_uuid"
   end
@@ -317,8 +316,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "network"
     t.bigint "starting_slot"
     t.integer "slots_in_epoch"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "ending_slot"
     t.bigint "total_rewards"
     t.bigint "total_active_stake"
@@ -337,8 +336,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "rent_exempt_reserve"
     t.string "network"
     t.integer "delegating_stake_accounts_count"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["epoch", "network"], name: "index_explorer_stake_account_history_stats_on_epoch_and_network", unique: true
   end
 
@@ -358,8 +357,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "withdrawer"
     t.string "network"
     t.integer "epoch"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["delegated_vote_account_address", "network"], name: "index_explorer_stake_accounts_for_vote_account"
     t.index ["network", "epoch", "active_stake"], name: "index_explorer_stake_accounts_on_network_epoch_active_stake"
     t.index ["stake_pubkey", "network"], name: "index_explorer_stake_accounts_on_stake_pubkey_and_network"
@@ -374,8 +373,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "tpu_port"
     t.integer "gossip_port"
     t.string "software_version"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "staked", default: false
     t.boolean "is_active", default: true
     t.index ["network", "account"], name: "index_gossip_nodes_on_network_and_account"
@@ -386,16 +385,16 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
   create_table "group_validators", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "group_id"
     t.integer "validator_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.text "link_reason"
     t.index ["group_id"], name: "index_group_validators_on_group_id"
     t.index ["validator_id"], name: "index_group_validators_on_validator_id"
   end
 
   create_table "groups", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
   end
 
@@ -412,8 +411,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "city_encrypted_iv"
     t.string "postal_code_encrypted_iv"
     t.string "state_encrypted_iv"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "ping_thing_archives", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -422,15 +421,15 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "application"
     t.integer "commitment_level"
     t.string "network"
-    t.datetime "reported_at"
+    t.datetime "reported_at", precision: nil
     t.integer "response_time"
     t.string "signature"
     t.bigint "slot_landed"
     t.bigint "slot_sent"
     t.boolean "success"
     t.string "transaction_type"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.float "priority_fee_micro_lamports"
     t.integer "priority_fee_percentile"
     t.string "pinger_region"
@@ -448,8 +447,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.float "min_slot_latency"
     t.float "median_slot_latency"
     t.float "p90_slot_latency"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "ping_thing_fee_stats", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -464,14 +463,14 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.float "min_slot_latency"
     t.float "median_slot_latency"
     t.float "p90_slot_latency"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "ping_thing_raws", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.text "raw_data"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "api_token"
     t.string "network"
   end
@@ -484,8 +483,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.float "p90"
     t.integer "num_of_records"
     t.string "network"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.float "average_slot_latency"
     t.integer "fails_count"
     t.integer "min_slot_latency"
@@ -501,11 +500,11 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.float "min"
     t.string "network"
     t.integer "num_of_records"
-    t.datetime "time_from"
+    t.datetime "time_from", precision: nil
     t.integer "tps"
     t.bigint "transactions_count"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "ping_thing_stats", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -515,9 +514,9 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.float "median"
     t.integer "num_of_records"
     t.string "network"
-    t.datetime "time_from"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "time_from", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "average_slot_latency"
     t.bigint "transactions_count"
     t.integer "tps"
@@ -536,8 +535,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "user_id", null: false
     t.string "username"
     t.integer "fails_count"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "min_slot_latency"
     t.integer "p90_slot_latency"
     t.index ["user_id"], name: "index_ping_thing_user_stats_on_user_id"
@@ -549,13 +548,13 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "signature"
     t.integer "response_time"
     t.string "transaction_type"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
     t.integer "commitment_level"
     t.boolean "success", default: true
     t.string "application"
-    t.datetime "reported_at"
+    t.datetime "reported_at", precision: nil
     t.bigint "slot_sent"
     t.bigint "slot_landed"
     t.float "priority_fee_micro_lamports"
@@ -571,9 +570,9 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.decimal "overall_min_time", precision: 10, scale: 3
     t.decimal "overall_max_time", precision: 10, scale: 3
     t.decimal "overall_average_time", precision: 10, scale: 3
-    t.datetime "observed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "observed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
     t.index ["network", "batch_uuid"], name: "index_ping_time_stats_on_network_and_batch_uuid"
   end
@@ -589,9 +588,9 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.decimal "avg_ms", precision: 10, scale: 3
     t.decimal "max_ms", precision: 10, scale: 3
     t.decimal "mdev", precision: 10, scale: 3
-    t.datetime "observed_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "observed_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["network", "batch_uuid"], name: "index_ping_times_on_network_and_batch_uuid"
     t.index ["network", "from_account", "created_at"], name: "index_ping_times_on_network_and_from_account_and_created_at"
     t.index ["network", "from_account", "to_account", "created_at"], name: "ndx_network_from_to_account"
@@ -615,8 +614,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "owner"
     t.bigint "lamports"
     t.string "rent_epoch"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "symbol"
     t.string "image_url"
     t.text "description"
@@ -632,8 +631,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "policy_id", null: false
     t.bigint "validator_id"
     t.string "account"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["policy_id"], name: "index_policy_identities_on_policy_id"
     t.index ["validator_id"], name: "index_policy_identities_on_validator_id"
   end
@@ -643,8 +642,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "name"
     t.text "payload", size: :long
     t.string "batch_uuid"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["network", "batch_uuid"], name: "index_reports_on_network_and_batch_uuid"
     t.index ["network", "name", "created_at"], name: "index_reports_on_network_and_name_and_created_at"
   end
@@ -655,9 +654,9 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "epoch_mainnet"
     t.integer "epoch_testnet"
     t.decimal "volume", precision: 40, scale: 20
-    t.datetime "datetime_from_exchange"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "datetime_from_exchange", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.decimal "average_price", precision: 40, scale: 20
     t.index ["datetime_from_exchange", "exchange"], name: "index_sol_prices_on_datetime_from_exchange_and_exchange"
   end
@@ -679,8 +678,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "stake_pool_id"
     t.string "network"
     t.integer "validator_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "batch_uuid"
     t.integer "epoch"
     t.float "apy"
@@ -712,8 +711,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "batch_uuid"
     t.integer "epoch"
     t.float "apy"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["epoch"], name: "index_stake_account_history_archives_on_epoch"
     t.index ["withdrawer", "network"], name: "index_stake_account_history_archives_on_withdrawer_and_network"
   end
@@ -735,8 +734,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "stake_pool_id"
     t.string "network"
     t.integer "validator_id"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "batch_uuid"
     t.integer "epoch"
     t.float "apy"
@@ -752,8 +751,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "name"
     t.string "authority"
     t.string "network"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.float "manager_fee"
     t.string "ticker"
     t.float "average_validators_commission"
@@ -772,8 +771,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
   create_table "user_watchlist_elements", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "validator_id", null: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["user_id", "validator_id"], name: "index_user_watchlist_elements_on_user_id_and_validator_id", unique: true
     t.index ["user_id"], name: "index_user_watchlist_elements_on_user_id"
     t.index ["validator_id"], name: "index_user_watchlist_elements_on_validator_id"
@@ -783,22 +782,22 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "username", null: false
     t.string "encrypted_password", null: false
     t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
-    t.datetime "remember_created_at"
+    t.datetime "reset_password_sent_at", precision: nil
+    t.datetime "remember_created_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at"
-    t.datetime "last_sign_in_at"
+    t.datetime "current_sign_in_at", precision: nil
+    t.datetime "last_sign_in_at", precision: nil
     t.string "current_sign_in_ip"
     t.string "last_sign_in_ip"
     t.string "confirmation_token"
-    t.datetime "confirmed_at"
-    t.datetime "confirmation_sent_at"
+    t.datetime "confirmed_at", precision: nil
+    t.datetime "confirmation_sent_at", precision: nil
     t.string "unconfirmed_email"
     t.integer "failed_attempts", default: 0, null: false
     t.string "unlock_token"
-    t.datetime "locked_at"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "locked_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.boolean "is_admin", default: false
     t.string "email_encrypted"
     t.string "email_hash"
@@ -818,8 +817,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "blocks_produced"
     t.integer "skipped_slots"
     t.decimal "skipped_slot_percent", precision: 10, scale: 4
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "batch_uuid"
     t.integer "skipped_slots_after"
     t.decimal "skipped_slots_after_percent", precision: 10, scale: 4
@@ -840,8 +839,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "total_slots", unsigned: true
     t.integer "total_blocks_produced", unsigned: true
     t.integer "total_slots_skipped", unsigned: true
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
     t.decimal "skipped_slot_percent_moving_average", precision: 10, scale: 4
     t.index ["network", "batch_uuid"], name: "index_validator_block_history_stats_on_network_and_batch_uuid"
@@ -858,8 +857,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "credits", unsigned: true
     t.bigint "active_stake", unsigned: true
     t.boolean "delinquent", default: false
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "software_version"
     t.bigint "epoch_credits", unsigned: true
     t.float "slot_skip_rate", unsigned: true
@@ -882,8 +881,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "validator_id"
     t.integer "version", default: 4
     t.string "address"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.bigint "data_center_host_id"
     t.boolean "is_overridden", default: false
     t.string "traits_domain"
@@ -918,8 +917,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.integer "commission"
     t.decimal "ping_time_avg", precision: 10, scale: 3
     t.boolean "delinquent"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.integer "published_information_score"
     t.integer "security_report_score"
     t.string "ip_address"
@@ -946,8 +945,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.string "name"
     t.string "keybase_id"
     t.string "www_url"
-    t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
-    t.datetime "updated_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "created_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "updated_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.string "details"
     t.string "info_pub_key"
     t.string "avatar_url"
@@ -975,8 +974,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "credits"
     t.bigint "activated_stake"
     t.string "software_version"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
     t.string "batch_uuid"
     t.bigint "credits_current"
@@ -1003,8 +1002,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
     t.bigint "rent_exempt_reserve"
     t.string "network"
     t.integer "delegating_stake_accounts_count"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["network", "epoch", "vote_account_id"], name: "index_vote_account_stake_histories_on_vote_account", unique: true
     t.index ["vote_account_id"], name: "index_vote_account_stake_histories_on_vote_account_id"
   end
@@ -1012,8 +1011,8 @@ ActiveRecord::Schema.define(version: 2026_10_21_000000) do
   create_table "vote_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "validator_id", null: false
     t.string "account"
-    t.datetime "created_at", precision: 6, null: false
-    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.string "network"
     t.string "validator_identity"
     t.string "authorized_withdrawer"

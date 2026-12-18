@@ -13,9 +13,10 @@
     "@babel/runtime": "^7.24.7",
     "@fortawesome/fontawesome-free": "^7.2.0",
     "@googlemaps/markerclusterer": "^2.5.3",
-    "@rails/actioncable": "^6.1.7",
-    "@rails/activestorage": "^6.1.7",
-    "@rails/ujs": "^6.1.7",
+    "@hotwired/turbo-rails": "^8.0.23",
+    "@rails/actioncable": "~7.0.8",
+    "@rails/activestorage": "~7.0.8",
+    "@rails/ujs": "~7.0.8",
     "@solana/kit": "^2.1.1",
     "@solana/spl-token": "^0.4.2",
     "@solana/spl-token-metadata": "^0.1.6",
@@ -35,7 +36,7 @@
     "luxon": "^2.5.2",
     "millify": "^5.0.1",
     "moment": "^2.29.4",
-    "turbolinks": "^5.2.0",
+    "sass": "^1",
     "vue": "^2.6.14",
     "vue-loader": "^15.11.1",
     "vue-pagination-2": "^3.0.91",
@@ -64,6 +65,7 @@
   },
   "scripts": {
     "build": "webpack --config webpack.config.js",
+    "build:css": "sass ./app/assets/stylesheets/application.sass.scss:./app/assets/builds/application.css --no-source-map --load-path=node_modules --silence-deprecation=import",
     "test": "jest"
   },
   "jest": {

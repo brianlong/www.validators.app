@@ -2,7 +2,7 @@ import Chart from 'chart.js/auto';
 import chart_variables from '../packs/validators/charts/chart_variables'
 
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   window.drawChart = drawChart;
 
   drawChart();

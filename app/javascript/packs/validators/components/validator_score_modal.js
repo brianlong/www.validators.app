@@ -5,7 +5,7 @@ import ValidatorScoreModal from "./validator_score_modal.vue"
 
 Vue.use(TurbolinksAdapter)
 
-document.addEventListener("turbolinks:load", () => {
+document.addEventListener("turbo:load", () => {
   window.scores_modal = new Vue({
     el: "#validator-score-modal",
     store,

@@ -40,7 +40,7 @@
             <% if @vote_account&.validator %>
               <%= link_to displayed_validator_name(@vote_account.validator), \
                   validator_path(account: @vote_account.validator.account, network: params[:network]),
-                  data: { turbolinks: false }
+                  data: { turbo: false }
               %>
             <% end %>
           </td>
@@ -49,7 +49,7 @@
           <tr>
             <td><strong>Stake Pool</strong></td>
             <td>
-              <%= link_to @stake_account.stake_pool.name, stake_pools_path, data: { turbolinks: false } %>
+              <%= link_to @stake_account.stake_pool.name, stake_pools_path, data: { turbo: false } %>
             </td>
           </tr>
         <% end %>

@@ -9,7 +9,7 @@ Vue.use(TurbolinksAdapter)
 Vue.component('BPagination', BPagination)
 Vue.use(PaginationPlugin)
 
-document.addEventListener("turbolinks:load", () => {
+document.addEventListener("turbo:load", () => {
   new Vue({
     el: "#authority-histories",
     store,

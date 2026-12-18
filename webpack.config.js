@@ -43,7 +43,7 @@ module.exports = {
     sourceMapFilename: '[file].map',
     path: path.resolve(__dirname, 'app/assets/builds'),
     publicPath: '/assets/',
-    clean: { keep: /\.keep$/ }
+    clean: { keep: /(\.keep|\.css)$/ }
   },
   resolve: {
     extensions: ['.vue', '.mjs', '.js', '.json'],

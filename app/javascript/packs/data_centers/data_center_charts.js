@@ -5,7 +5,7 @@ import store from "../stores/main_store.js";
 
 Vue.use(TurbolinksAdapter);
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   new Vue({
     el: '#data-center-charts-component',
     store,

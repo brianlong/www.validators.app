@@ -25,7 +25,7 @@
             </thead>
             <tbody v-for="history in histories">
               <tr v-if="is_withdrawer_changed(history)">
-                <td v-if="standalone" class="word-break small" data-turbolinks="false">
+                <td v-if="standalone" class="word-break small" data-turbo="false">
                   <a :href="validator_url(history.vote_account.validator.account, history.network)">{{ validator_display_name(history) }}</a><br />
                   <a class="text-muted" :href="vote_account_url(history.vote_account.validator.account, history.vote_account.account, history.network)">{{ history.vote_account.account }}</a>
                 </td>
@@ -41,7 +41,7 @@
                 </td>
               </tr>
               <tr v-if="is_voters_changed(history)">
-                <td v-if="standalone" class="word-break small" data-turbolinks="false">
+                <td v-if="standalone" class="word-break small" data-turbo="false">
                   <a :href="validator_url(history.vote_account.validator.account, history.network)">{{ validator_display_name(history) }}</a><br />
                   <a class="text-muted" :href="vote_account_url(history.vote_account.validator.account, history.vote_account.account, history.network)">{{ history.vote_account.account }}</a>
                 </td>

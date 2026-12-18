@@ -65,11 +65,11 @@
                   <img :src="logo_default" class='img-circle-large' v-else />
                 </div>
                 <div class="d-flex flex-column justify-content-center">
-                  <a :href="`/yellowstone-shield/` + policy.pubkey" data-turbolinks="false" class="column-info-link no-watchlist fw-bold">
+                  <a :href="`/yellowstone-shield/` + policy.pubkey" data-turbo="false" class="column-info-link no-watchlist fw-bold">
                     {{ policy.name }} <span v-if="policy.symbol">({{ policy.symbol }})</span>
                   </a>
                   <div class="word-break mt-1 small">
-                    <a :href="`/yellowstone-shield/` + policy.pubkey" data-turbolinks="false">{{ policy.pubkey }}</a>
+                    <a :href="`/yellowstone-shield/` + policy.pubkey" data-turbo="false">{{ policy.pubkey }}</a>
                   </div>
                 </div>
               </td>

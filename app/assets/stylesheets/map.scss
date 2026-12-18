@@ -21,7 +21,7 @@ $green-purple-point: rgba(70, 121, 130, .95);
   }
 
   &-background {
-    background: url(asset_path("map.svg")) no-repeat top right;
+    background: url("map.svg") no-repeat top right;
     background-size: cover;
     height: 605px;
     @media(max-width: $screen-xl-max) {

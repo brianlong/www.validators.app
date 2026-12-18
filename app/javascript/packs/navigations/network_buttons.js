@@ -21,7 +21,7 @@ Vue.directive('click-outside', {
   },
 });
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   new Vue({
     el: '#network-buttons',
     store,

@@ -8,7 +8,7 @@ import { BPagination } from "bootstrap-vue";
 Vue.use(TurbolinksAdapter);
 Vue.use(PaginationPlugin);
 
-document.addEventListener('turbolinks:load', () => {
+document.addEventListener('turbo:load', () => {
   const chindex = new Vue({
     el: '#policies-index-component',
     store,
