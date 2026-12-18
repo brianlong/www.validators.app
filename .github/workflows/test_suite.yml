@@ -107,6 +107,9 @@ jobs:
           bundle exec rails db:create
           bundle exec rails db:migrate
 
+      - name: Build JavaScript
+        run: yarn build
+
       - name: Run rails tests
         env:
           RAILS_ENV: test

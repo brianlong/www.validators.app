@@ -11,7 +11,7 @@ serves a web UI + JSON API on top of it.
 
 ## Common commands
 
-Run the app (Rails server + Sidekiq via foreman):
+Run the app (Rails server + webpack watch + Sidekiq via foreman):
 ```
 ./bin/dev
 ```
@@ -143,8 +143,11 @@ daemons), `app/logic/report_logic.rb`.
   root (`validators_controller.rb`, `data_centers_controller.rb`, `map_controller.rb`, ...).
 - Devise handles auth (`sessions_controller.rb` overrides the sessions controller); the Sidekiq
   web UI is mounted and restricted to admins (see `config/routes.rb`).
-- Frontend is Webpacker + Vue 2 (`bootstrap-vue`) plus some plain JS packs
-  (`app/javascript/src/*.js`) and Chart.js for graphs; `@solana/web3.js` / `@solana/kit` are used
+- Frontend is Vue 2 (`bootstrap-vue`) plus some plain JS (`app/javascript/src/*.js`) and Chart.js
+  for graphs, bundled by webpack 5 via `jsbundling-rails` (`webpack.config.js`, `yarn build`) into
+  `app/assets/builds`, which Sprockets serves; views load bundles with `javascript_include_tag`.
+  Every bundle is listed explicitly in `entries` in `webpack.config.js` (a new file in
+  `app/javascript/packs` is not an entry by itself); `@solana/web3.js` / `@solana/kit` are used
   client-side for chain interaction where relevant.
 
 ## Notes specific to this codebase
