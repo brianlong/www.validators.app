@@ -205,6 +205,67 @@ class SolanaLogicTest < ActiveSupport::TestCase
     end
   end
 
+  test "validator_history_update reads commissionBps from Agave CLI v4.1+" do
+    json_data = {
+      "validators": [
+        {
+          "identityPubkey": "4wjZmBoiwQ2s3fEL1og4gUcgWNtJoEkXNdG1yMW44nzr",
+          "commissionBps": 700
+        }
+      ]
+    }.to_json
+
+    create(:validator, account: "4wjZmBoiwQ2s3fEL1og4gUcgWNtJoEkXNdG1yMW44nzr")
+
+    SolanaCliService.stub(:request, json_data, ["validators", @testnet_url]) do
+      VCR.use_cassette("validator_history_update") do
+        p = Pipeline.new(200, @testnet_initial_payload)
+                    .then(&batch_set)
+                    .then(&validator_history_update)
+
+        validator_history = ValidatorHistory.find_by(batch_uuid: p.payload[:batch_uuid])
+
+        assert_equal 200, p.code
+        assert_equal 7, validator_history.commission
+      end
+    end
+  end
+
+  test "validator_history_update still reads commission from older CLIs" do
+    json_data = {
+      "validators": [
+        {
+          "identityPubkey": "4wjZmBoiwQ2s3fEL1og4gUcgWNtJoEkXNdG1yMW44nzr",
+          "commission": 5
+        }
+      ]
+    }.to_json
+
+    create(:validator, account: "4wjZmBoiwQ2s3fEL1og4gUcgWNtJoEkXNdG1yMW44nzr")
+
+    SolanaCliService.stub(:request, json_data, ["validators", @testnet_url]) do
+      VCR.use_cassette("validator_history_update") do
+        p = Pipeline.new(200, @testnet_initial_payload)
+                    .then(&batch_set)
+                    .then(&validator_history_update)
+
+        validator_history = ValidatorHistory.find_by(batch_uuid: p.payload[:batch_uuid])
+
+        assert_equal 200, p.code
+        assert_equal 5, validator_history.commission
+      end
+    end
+  end
+
+  test "cli_validator_commission converts basis points like getVoteAccounts" do
+    assert_equal 7, cli_validator_commission({ "commissionBps" => 700 })
+    assert_equal 8, cli_validator_commission({ "commissionBps" => 750 })
+    assert_equal 0, cli_validator_commission({ "commissionBps" => 0 })
+    assert_equal 100, cli_validator_commission({ "commissionBps" => 10_000 })
+    assert_equal 5, cli_validator_commission({ "commission" => 5, "commissionBps" => 500 })
+    assert_nil cli_validator_commission({})
+  end
+
   test "validator_history_update returns no validator from blacklist" do
     assert_equal 0, ValidatorHistory.count
 
