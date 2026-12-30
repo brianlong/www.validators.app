@@ -118,6 +118,9 @@ module SolanaLogic
       #     "delinquent": false,
       #     "skipRate": 37.745098039215684
       #   },
+      #
+      # Since Agave CLI v4.1, `commission` (whole percent) is replaced by
+      # `commissionBps` (basis points). See `cli_validator_commission`.
 
       max_root_height = validators_cli['validators'].map { |v|
         v['rootSlot']
@@ -141,7 +144,7 @@ module SolanaLogic
             existing_history.update(
               account: validator["identityPubkey"],
               vote_account: validator["voteAccountPubkey"],
-              commission: validator["commission"],
+              commission: cli_validator_commission(validator),
               last_vote: validator["lastVote"],
               root_block: validator["rootSlot"],
               credits: validator["credits"],
@@ -168,7 +171,7 @@ module SolanaLogic
             batch_uuid: p.payload[:batch_uuid],
             account: validator["identityPubkey"],
             vote_account: validator["voteAccountPubkey"],
-            commission: validator["commission"],
+            commission: cli_validator_commission(validator),
             last_vote: validator["lastVote"],
             root_block: validator["rootSlot"],
             credits: validator["credits"],
@@ -757,6 +760,25 @@ module SolanaLogic
   end
 
   private
+
+  # Returns the commission, in whole percent, of an entry of
+  # `solana validators --output json`.
+  #
+  # Agave CLI v4.1 replaced the `commission` field (u8, percent) with
+  # `commissionBps` (u16, basis points). Reading only `commission` returns nil
+  # with newer CLIs, which leaves the commission of new validators empty and
+  # freezes it for existing ones.
+  #
+  # Basis points are converted the way the RPC `getVoteAccounts` method derives
+  # its legacy `commission` field: rounded up to the next whole percent.
+  def cli_validator_commission(validator)
+    return validator['commission'] unless validator['commission'].nil?
+
+    commission_bps = validator['commissionBps']
+    return nil if commission_bps.nil?
+
+    (commission_bps.to_i + 99) / 100
+  end
 
   def existing_validators(validator_attrs, network)
     accounts = validator_attrs.map { |validator| validator["identityPubkey"] }
